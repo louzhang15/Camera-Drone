@@ -1,30 +1,31 @@
-# EMBER Mini design checks (SolidCraft, 20 Dec 2026)
+# EMBER Mini design checks (SolidCraft, 20 Dec 2026, second pass)
 
-CAD: `cad/EMBER-Mini.solidcraft`. All parts are modelled with dummy bodies (names start with `D_`) for every bought part, so the checks below include them.
+CAD: `cad/EMBER-Mini.solidcraft`. Every bought part is modelled as a dummy body (names start with `D_`), so the checks include them. Print copies (`P_Guard`, `P_Cradle`) sit off to the side in print orientation.
 
-## Fits the Bambu A1
+## Fits the Bambu A1, no supports
 
-| Part | Size (mm) | Bed | Orientation | Supports | Solid volume |
-|---|---|---|---|---|---:|
-| 00 Fit coupon | 76 x 30 x 8 | 256 x 256 OK | flat | none | 5.9 cm3 |
-| 01 Frame | 88 x 88 x 14 | OK | plate on bed | none (wire grooves are 2.2 mm bridges) | 12.2 cm3 |
-| 02 Battery cradle | 53 x 63 x 11 | OK | flange on bed | none (19 mm floor bridge) | 5.3 cm3 |
-| 03 Prop guard x4 | 74 x 74 x 22.5 | OK, 4 fit on one plate | ring on bed | **yes, tree supports on build plate only**, under the spokes and collar | 2.0 cm3 each |
+| Part | Size (mm) | Orientation | Supports | Solid volume |
+|---|---|---|---|---:|
+| 00 Fit coupon | 76 x 30 x 8 | flat | none | 5.9 cm3 |
+| 01 Frame | 88 x 90 x 14 | plate on bed | none (2.2 mm wire-groove bridges) | 13.4 cm3 |
+| 02 Battery cradle | 53 x 66 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.0 cm3 |
+| 03 Prop guard x4 | 69 x 69 x 27 | base on bed | none (11.6 mm bridges between posts) | 2.2 cm3 each |
 
-Overhangs were measured from the exported STLs (faces steeper than 45 degrees that are not on the bed). The frame was split from the battery cradle so neither needs supports. Only the guards do, and they are optional for the first flights.
+Overhangs were measured from the exported STLs: every face steeper than 45 degrees that is not on the bed is a short bridge. The guards were redesigned in this pass: the old ones needed tree supports.
 
 ## Interference
 
-SolidCraft interference check on all 45 bodies: **0 collisions** (motor hubs and props against their own motors and the XIAO USB plug against its board are excluded on purpose).
+SolidCraft interference check on all bodies: **0 collisions** apart from the expected ones (prop hub inside its own prop disc, XIAO USB plug inside the XIAO).
 
-Prop clearance (65 mm prop sweep to nearest part):
-
-| Nearest part | Gap |
+| Pair | Gap |
 |---|---:|
-| Prop guard ring | 2.7 mm |
-| Camera module | 3.3 mm |
-| XIAO shield | 3.9 mm |
-| Frame | 9 mm |
+| Prop tip to guard band | 2.9 mm |
+| Prop to camera module | 3.3 mm |
+| Prop to XIAO shield | 3.9 mm |
+| Prop to frame | 9 mm |
+| Guard to neighbour guard | 11.1 mm |
+| Guard collar to motor ring | 0.15 mm a side (sliding fit, set by the coupon) |
+| Battery to cradle | 0.3 mm a side, 0.4 mm on top for a foam strip |
 
 ## Tolerance fit
 
@@ -35,44 +36,47 @@ PETG on the A1 usually prints holes 0.1 to 0.2 mm small. Print the fit coupon fi
 | 8520 motor ring bore (8.5 mm motor) | 8.6 | 8.4 / 8.5 / 8.6 / 8.7 |
 | Guard collar on motor ring (12 mm ring) | 12.3 | 12.1 / 12.3 / 12.5 |
 | ESP32-CAM pin holes (0.64 mm pins) | 1.0 | 0.9 / 1.0 / 1.1 |
+| Battery pin hole (1.75 mm filament) | 1.9 | |
 | M2 screw pilot in frame | 1.7 | self-tapping |
 | M2 clearance in cradle | 2.3 | |
 
-Motor should press in with thumb pressure and not turn by hand. If a different coupon size fits best, tell Claude and the CAD gets that number.
-
 ## Structural
 
-Arm modelled as a cantilever from the plate edge to the motor ring, 21 mm, 6 mm wide x 5 mm tall with a 2.2 x 1.5 mm wire groove underneath (I = 50.5 mm4, S = 18.6 mm3).
+Crash case: the drone (about 85 g) lands on one motor at 20 g, so 16.7 N acts at the motor centre. The arm is 5 mm tall with a 2.2 x 1.5 mm wire groove underneath. New in this pass: stepped gussets at the arm root (14, 10.5 and 8 mm wide).
 
-| Case | Load | Stress | Tip bend |
-|---|---|---:|---:|
-| Full throttle | 40 g thrust | 0.4 MPa | under 0.02 mm |
-| Crash on one arm | 20 g impact on an 85 g drone | about 19 MPa | 0.6 mm |
+| Section (distance from centre) | Width | Crash stress | Full throttle |
+|---|---:|---:|---:|
+| 35 mm | 10.5 mm | 8.3 MPa | 0.2 MPa |
+| 38.5 mm | 8 mm | 9.4 MPa | 0.2 MPa |
+| 42 mm | 6 mm | 10.5 MPa | 0.3 MPa |
+| Old design, plate edge | 6 mm | 19 MPa | 0.4 MPa |
 
-PETG is about 40-50 MPa along the layers. The arm bends in the layer plane, so the safety factor in a hard crash is about 2. The first version had 4 mm arms at 30 MPa; they were thickened to 5 mm. Expect the guards and props to break before the arms.
+PETG is about 40-50 MPa along the layers, so the crash safety factor rose from about 2 to about 4. Arm tip bend in that crash fell from 0.5 to 0.3 mm.
 
 ## Weight and thrust (estimate, verify on a scale)
 
 | Part | g |
 |---|---:|
-| Frame + cradle printed (4 walls, 25 % infill) | about 17 |
+| Frame + cradle printed (4 walls, 25 % infill) | about 19 |
 | 4 motors + props | 21.6 |
 | Battery 450 mAh | 12.7 |
 | ESP32-CAM + camera | 10 |
-| XIAO, gyro, driver board, plugs, wires | about 12 |
+| XIAO, gyro, driver board, plugs, wires, antenna | about 13 |
 | Boost | 2 |
-| **Without guards** | **about 75** |
+| **Without guards** | **about 78** |
 | 4 guards | about 9 |
-| **With guards** | **about 84** |
+| **With guards** | **about 87** |
 
-8520 motors on 65 mm props make roughly 30-40 g each on 1S (not measured). That gives a thrust to weight of about 1.6-2.1 without guards and 1.4-1.9 with them. This is enough to hover but not much more. **Do the first hover without guards**, and if it struggles, leave the camera off for tuning flights.
+8520 motors on 65 mm props make roughly 30-40 g each on 1S (not measured). Thrust to weight is about 1.5-2.0 without guards and 1.4-1.8 with them. Enough to hover, not for fast flying. **First hover without guards.**
 
 ## Electrical
 
-See `WIRING.md`: current budget, plug ratings, MOSFET heat, boost and brownout checks. Main change from that check: the battery plug is BT2.0 instead of PH2.0.
+See `WIRING.md`. Fixes in this pass: motor pins and I2C order corrected from the flight binary, battery divider added on D1, gyro INT wire marked as required, XIAO antenna added, USB charger moved into the core list.
 
 ## Firmware
 
-- ESP32-CAM firmware compiles with zero warnings (Arduino-ESP32 3.3.13, 37 % flash).
-- 320 control logic checks, 10 packet checks and 6 browser page tests pass.
-- ESP-Drone flight firmware is Seeed's prebuilt ESP-FLY build. Its tuning is for small 30 mm props; 65 mm props on 8520 motors may need lower PID gains. Watch for wobble in the first hover.
+- ESP32-CAM firmware compiles with zero warnings (Arduino-ESP32 3.3.13, 37 % flash, 71 KB RAM).
+- 328 control checks, 10 packet checks and 7 browser page tests pass (one model test runs separately).
+- Fixed in this pass: a second phone could arm with another phone's low throttle; an oversized WebSocket frame corrupted the stream; video now capped at 15 fps to save Wi-Fi airtime; the page restarts a frozen video after reconnecting.
+- The flight PIDs are tuned for 30 mm props. 65 mm props will likely wobble at first. The gains can be lowered at runtime with cfclient (`pid_rate.*`, `pid_attitude.*`).
+- Nothing has run on real hardware yet.

@@ -156,6 +156,31 @@ static void test_controller() {
   CHECK(w.state() == State::ARMED);
 }
 
+// Two phones: ARM is judged on the arming phone's own last sticks (src = socket fd).
+static void test_two_phones() {
+  Controller k;
+  Setpoint sp;
+  uint32_t t = 5000;
+  Sticks low, high; high.throttle = 0.8f;
+  const int A = 11, B = 12;
+  k.on_sticks(high, t, A);       // phone A: throttle up
+  k.on_sticks(low, t, B);        // phone B: throttle down, arrives last
+  CHECK(!k.request_arm(t, A));   // A must not arm on B's low throttle
+  CHECK(std::strcmp(k.last_reject(), "another phone sent the last sticks") == 0);
+  CHECK(k.state() == State::DISARMED);
+  k.tick(t += 20, sp);
+  CHECK(sp.thrust == 0);
+  CHECK(k.request_arm(t, B));    // B's own throttle is down
+  CHECK(k.state() == State::UNLOCKING);
+  k.disarm();
+  k.on_sticks(low, t += 20, A);
+  CHECK(k.request_arm(t, A));    // A with its own low throttle
+  // Default src 0 keeps the single-phone API unchanged.
+  Controller k2;
+  k2.on_sticks(low, t);
+  CHECK(k2.request_arm(t));
+}
+
 static void test_parse() {
   const char *a = "S,12,0.500,-0.250,1.000,-1.000";
   Msg m = parse_msg(a, std::strlen(a));
@@ -216,6 +241,7 @@ int main(int argc, char **argv) {
   test_packet();
   test_mapping();
   test_controller();
+  test_two_phones();
   test_parse();
   std::printf("%d checks, %d failed\n", checks, fails);
   return fails ? 1 : 0;

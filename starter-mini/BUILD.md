@@ -10,16 +10,18 @@ Settings: 0.4 nozzle, 0.2 mm layers, 4 walls, 25 % gyroid, textured PEI plate, G
 2. Tell Claude the sizes if they differ from 8.6 / 12.3 / 1.0, and the CAD gets updated.
 3. `print/01-Frame.3mf` (no supports).
 4. `print/02-BatteryCradle.3mf` (no supports).
-5. `print/03-Guard-x4.3mf`: put 4 copies on the plate, turn on tree supports, "on build plate only". Optional for the first flights.
+5. `print/03-Guard-x4.3mf`: put 4 copies on the plate. No supports needed. Optional for the first flights.
 
 ## 2. Driver board
 
 1. Cut the perfboard to 40 x 24 mm. Drill or check the 4 corner holes line up with the frame posts (35 x 19 mm spacing).
 2. Solder two 7 pin female headers for the XIAO.
-3. Solder 4 AO3400 channels: 100 ohm gate resistor from the XIAO pin, 10k gate to GND, source to GND bus, drain to the motor plug pin 2, 1N5819 from drain to +BAT (band to +BAT).
-4. Solder the +BAT and GND buses with 22 AWG, the 220 uF + 10 uF capacitors across them, the BT2.0 pigtail, and short leads to the XIAO BAT+ and BAT- pads.
-5. Fit JST-PH sockets: J1-J4 motors, J5 boost input, J6 gyro (5 pin).
-6. **Meter check:** +BAT to GND should not beep. Each drain to GND should not beep.
+3. Solder 4 AO3400 channels: 100 ohm gate resistor from the XIAO pin, 10k gate to GND, source to GND bus, drain to the motor plug pin 2, 1N5819 from drain to +BAT (band to +BAT). Pins: J1 from D8, J2 from D3, J3 from D2, J4 from D0 (see `WIRING.md`).
+4. Battery sense: 100k from +BAT to D1, 100k from D1 to GND, 100 nF from D1 to GND.
+5. Gyro socket J6: 3V3, GND, SDA to D4, SCL to D5, INT to D9. The INT wire is required.
+6. Solder the +BAT and GND buses with 22 AWG, the 220 uF + 10 uF capacitors across them, the BT2.0 pigtail, and short leads to the XIAO BAT+ and BAT- pads.
+7. Fit JST-PH sockets: J1-J4 motors, J5 boost input, J6 gyro (5 pin).
+8. **Meter check:** +BAT to GND should not beep. Each drain to GND should not beep.
 
 ## 3. Boost and camera power
 
@@ -35,10 +37,11 @@ Follow `software/README.md`: ESP-Drone on the XIAO, EmberCam on the ESP32-CAM, c
 
 1. Screw the battery cradle under the frame (4 x M2).
 2. Screw the driver board onto its 4 posts (4 x M2), plug in the XIAO.
-3. Press the GY-521 onto its two posts, arrow toward the nose, and plug in J6.
-4. Press each motor into its ring so the wires exit through the slit and run in the groove under the arm. Plug into J1-J4 following the table in `WIRING.md`.
-5. Set the ESP32-CAM pins into the pin blocks, lens to the nose. Plug in its power lead and the boost.
-6. Slide a battery into the cradle with a foam strip (the pack is 15 mm wide in an 18.8 mm pocket).
+3. Stick the GY-521 chip side up on foam tape between the camera pin blocks: Y arrow to the tail, X arrow to the left. Plug in J6.
+4. Clip the antenna onto the XIAO U.FL socket and stick the antenna flat on the rear tab.
+5. Press each motor into its ring so the wires exit through the slit and run in the groove under the arm. Plug into J1-J4 following the table in `WIRING.md`.
+6. Set the ESP32-CAM pins into the pin blocks, lens to the nose. Plug in its power lead and the boost.
+7. Slide a battery into the cradle from the rear with a thin foam strip on top, lead facing back. Push a 25 mm piece of 1.75 mm filament through the two rear holes to lock it.
 
 ## 6. Before the first battery
 
@@ -56,11 +59,16 @@ Front right and rear left spin counter clockwise, the other two clockwise (seen 
 
 ## 9. First hover
 
-Props on, **guards off**, open room or calm outdoor grass, 3 minute timer. If it wobbles, the PID gains need lowering; stop and ask.
+Plug the battery in with the drone on the ground and hands clear: the motors pulse once at power-up (front right, rear right, rear left, front left).
+
+
+Props on, **guards off**, open room or calm outdoor grass, 3 minute timer, iPhone Auto-Lock set to Never. If it wobbles, the PID gains need lowering; stop and ask.
 
 ## Maintenance
 
 - Motors wear out. Spare set is in the order list. Unplug, push out, push in the new one.
 - Props: check for chips before each flight.
 - After each flight, feel the motor plugs. Warm is fine, hot means solder that motor direct.
+- Charge packs with the BT2.0 USB charger outside the drone. The XIAO charges at only 50 mA.
 - Keep packs at storage voltage (3.8 V) if not flying for a week.
+- Guards slide down off the motor rings; a cracked guard reprints in a short print.

@@ -175,7 +175,7 @@ function sticks() { return { thr: left.y, yaw: left.x, roll: right.x, pitch: rig
 const Link = (() => {
   const SEND_MS = 33;           // 30 Hz stick messages; camera failsafe is 300 ms
   const log = [];               // last 400 messages, for tests and debugging
-  let ws = null, seq = 0, open = false, lastStatus = 0, rtt = null, status = {};
+  let ws = null, seq = 0, open = false, lastStatus = 0, rtt = null, status = {}, everOpen = false;
   let demoState = "disarmed", demoArmAt = 0;
 
   function record(m) { log.push(m); if (log.length > 400) log.shift(); }
@@ -205,7 +205,9 @@ const Link = (() => {
   function connect() {
     if (DEMO) { open = true; return; }
     try { ws = new WebSocket(`ws://${HOST}:82/ws`); } catch (e) { setTimeout(connect, 1000); return; }
-    ws.onopen = () => { open = true; };
+    // A reconnect means the camera or the drone Wi-Fi went away (reboot, range). Safari can
+    // keep showing the last MJPEG frame with no error event, so ask the video to restart.
+    ws.onopen = () => { open = true; if (everOpen) window.dispatchEvent(new Event("ember-relink")); everOpen = true; };
     ws.onclose = () => { open = false; ws = null; setTimeout(connect, 1000); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
     ws.onmessage = ev => { try { onMsg(JSON.parse(ev.data)); } catch (_) {} };
@@ -308,6 +310,7 @@ if (DEMO) {
   img.crossOrigin = "anonymous";   // stream sends Access-Control-Allow-Origin: *
   const startStream = () => { img.src = `http://${HOST}:81/stream?t=${Date.now()}`; };
   img.onerror = () => setTimeout(startStream, 1500);
+  window.addEventListener("ember-relink", startStream);
   startStream();
 }
 function srcSize() { return DEMO ? [Demo.W, Demo.H] : [img.naturalWidth || 320, img.naturalHeight || 240]; }
@@ -465,7 +468,25 @@ const Track = (() => {
   return { tracks, get lockedId() { return lockedId; }, get offset() { return offset; }, get mode() { return mode; } };
 })();
 
-window.ember = { left, right, Link, Track, DEMO };
+// ---------------------------------------------------------------- Screen awake --
+// The throttle holds its value without a finger, so the screen can auto-lock mid-flight.
+// A locked phone stops the sticks and the camera failsafe drops the drone. The Wake Lock
+// API needs HTTPS, which this page (plain http to the camera) does not have on iPhone, so
+// the pilot must set Auto-Lock to Never. We try the API anyway and warn once if it is missing.
+const Awake = (() => {
+  let lock = null;
+  const api = "wakeLock" in navigator;
+  async function grab() {
+    if (DEMO || !api || lock) return;
+    try { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } catch (_) {}
+  }
+  if (!DEMO && !api) setTimeout(() => toast("Set iPhone Settings > Display > Auto-Lock to Never before flying", 6000), 800);
+  document.addEventListener("pointerdown", grab, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) grab(); });
+  return { get held() { return !!lock; } };
+})();
+
+window.ember = { left, right, Link, Track, Awake, DEMO };
 </script>
 </body>
 </html>

@@ -152,18 +152,25 @@ class Controller {
   uint16_t last_thrust() const { return last_thrust_; }
   const char *last_reject() const { return reject_; }
 
-  // A stick message arrived from the pilot's WebSocket.
-  void on_sticks(const Sticks &s, uint32_t now_ms) {
+  // A stick message arrived from a phone's WebSocket. src identifies the phone (socket fd);
+  // single-phone callers can leave it at 0.
+  void on_sticks(const Sticks &s, uint32_t now_ms, int src = 0) {
     sticks_ = s;
+    sticks_src_ = src;
     last_msg_ms_ = now_ms;
     have_msg_ = true;
     if (state_ == State::IDLE || state_ == State::FAILSAFE) state_ = State::DISARMED;
   }
 
-  // ARM request. Returns true if armed. Refused when the link is stale or throttle is up.
-  bool request_arm(uint32_t now_ms) {
+  // ARM request. Returns true if armed. Refused when the link is stale, the throttle is up,
+  // or the latest sticks came from a different phone than the one asking to arm (src).
+  bool request_arm(uint32_t now_ms, int src = 0) {
     if (!have_msg_ || (uint32_t)(now_ms - last_msg_ms_) > cfg_.link_timeout_ms) {
       reject_ = "no stick link";
+      return false;
+    }
+    if (src != sticks_src_) {
+      reject_ = "another phone sent the last sticks";
       return false;
     }
     if (clampf(sticks_.throttle, 0, 1) > cfg_.arm_max_throttle) {
@@ -239,6 +246,7 @@ class Controller {
   Config cfg_;
   State state_ = State::IDLE;
   Sticks sticks_;
+  int sticks_src_ = 0;
   bool have_msg_ = false;
   bool have_tick_ = false;
   uint32_t last_msg_ms_ = 0;

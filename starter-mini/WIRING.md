@@ -1,6 +1,6 @@
 # EMBER Mini wiring and electrical check
 
-Everything that can break plugs in. Only the driver board itself is soldered.
+Everything that can break plugs in. Only the driver board itself is soldered. Pin facts come from the prebuilt ESP-FLY flight binary (see `software/README.md`, section "Flight board wiring", for the source lines).
 
 ## Wiring diagram
 
@@ -9,40 +9,53 @@ Everything that can break plugs in. Only the driver board itself is soldered.
       |
  BT2.0 pigtail (22 AWG) ---- soldered to DRIVER BOARD (40 x 24 perfboard)
                                 |
-   +BAT bus --------------------+-------------+-----------------+------------------+
-      |                         |             |                 |                  |
-   220 uF + 10 uF          XIAO BAT+ pad   motor + (x4)      J5: boost IN +     (nothing else)
-      |                         |             |                 |
-   GND bus -------------- XIAO BAT- pad   AO3400 drain       J5: boost IN -
-                                              |
-   Each motor channel (x4):                   |
-      XIAO pin --100R-- gate AO3400 ----------+  source -> GND bus
-                         |                    |
-                       10k to GND        1N5819 across motor (band to +BAT)
-      Motor plugs into J1..J4 (JST-PH 2 pin): pin 1 = +BAT (red), pin 2 = drain (black/blue)
+   +BAT bus --+-----------+-------------+-----------------+------------------+
+              |           |             |                 |                  |
+       220 uF + 10 uF  XIAO BAT+   motor + (x4)      J5: boost IN +     100k --+-- D1 (GPIO2)
+              |           |             |                 |                    |
+   GND bus ---+------ XIAO BAT-   AO3400 drain       J5: boost IN -      100k + 100 nF to GND
 
-   J6 gyro (JST-PH 5 pin) to GY-521: 3V3, GND, SCL, SDA, INT
+   Each motor channel (x4):
+      XIAO pin --100R-- gate AO3400, 10k gate to GND, source to GND bus
+      drain to motor plug pin 2, 1N5819 from drain to +BAT (band to +BAT)
+      Motor plugs J1..J4 (JST-PH 2 pin): pin 1 = +BAT (red), pin 2 = drain (black/blue)
+
+   J6 gyro (JST-PH 5 pin) to GY-521: 3V3, GND, SDA (D4), SCL (D5), INT (D9)
 
    BOOST (MT3608, set to 5.0 V first) OUT --- JST-PH 2 pin --- ESP32-CAM 5V / GND
                                                (pigtail soldered to the top of the 5V and GND header pins,
                                                 220 uF across it at the camera)
+
+   XIAO U.FL --- included Wi-Fi antenna, stuck flat on the rear antenna tab of the frame
 ```
 
-## XIAO ESP32S3 pins (ESP-Drone / ESP-FLY map)
+## XIAO ESP32S3 pins
 
-| Signal | XIAO pin | GPIO | Plug |
+| Signal | XIAO pad | GPIO | Plug |
 |---|---|---|---|
-| Motor 1, front right, CCW | D0 | 1 | J1 |
-| Motor 2, rear right, CW | D2 | 3 | J2 |
-| Motor 3, rear left, CCW | D3 | 4 | J3 |
-| Motor 4, front left, CW | D8 | 7 | J4 |
-| MPU6050 SDA | D5 | 6 | J6 |
-| MPU6050 SCL | D4 | 5 | J6 |
-| MPU6050 INT | D9 | 8 | J6 |
-| 3V3 / GND to gyro | 3V3 / GND | | J6 |
+| M1, front right, CCW | D8 | 7 | J1 |
+| M2, rear right, CW | D3 | 4 | J2 |
+| M3, rear left, CCW | D2 | 3 | J3 |
+| M4, front left, CW | D0 | 1 | J4 |
+| Gyro SDA | D4 | 5 | J6 |
+| Gyro SCL | D5 | 6 | J6 |
+| Gyro INT (required, the firmware waits on it) | D9 | 8 | J6 |
+| Battery sense (100k / 100k divider) | D1 | 2 | on board |
+| Gyro power | 3V3, GND | | J6 |
 | Battery | BAT+ / BAT- pads | | soldered |
 
-Motor corners follow the Crazyflie X layout that ESP-Drone uses (seen from above, nose forward). The props-off test in the software guide confirms each one before flying. If one is wrong, swap its plug, not the code.
+Corners are seen from above with the camera at the front. At every power-up the firmware pulses M1, M2, M3, M4 for 50 ms each: front right, rear right, rear left, front left. If the order differs, a plug is in the wrong socket. If a motor spins the wrong way, swap the two wires in its plug.
+
+## Gyro (GY-521) mounting
+
+- Chip side up, on double-sided foam tape in the square between the ESP32-CAM pin blocks. Foam keeps motor vibration out of the gyro.
+- The Y arrow on the board points to the tail. The X arrow points to the drone's left.
+- Keep the GY-521's own 4.7k pull-ups. Leave AD0 open.
+- The board sits under the ESP32-CAM. Lift the camera off its pin blocks to reach it.
+
+## Antenna
+
+The plain XIAO ESP32S3 has no antenna on the board. It ships with a U.FL antenna that must be fitted, because the XIAO makes the Wi-Fi network the iPhone and camera join. Stick it flat on the rear tab of the frame (18 x 15 mm, behind the driver board), clear of the battery and motor wires.
 
 ## Current budget (estimate)
 
@@ -50,38 +63,47 @@ Motor corners follow the Crazyflie X layout that ESP-Drone uses (seen from above
 |---|---:|---:|
 | 4 x 8520 motors | about 4.8 A | about 9.2 A |
 | ESP32-CAM through boost (5 V, 0.31 A peak) | about 0.4 A | 0.55 A |
-| XIAO flight board with Wi-Fi | 0.15 A | 0.25 A |
+| XIAO flight board with Wi-Fi AP | 0.15 A | 0.25 A |
 | **Total from battery** | **about 5.4 A** | **about 10 A** |
 
 - Battery: 450 mAh 30C = 13.5 A. OK.
-- Battery plug: **BT2.0, 9 A continuous / 15 A burst. OK.** The PH2.0 plug of the earlier plan is rated about 2 A and would heat and sag. Switched in the order list.
-- Motor plugs (JST-PH, 2 A per pin): hover 1.2 A OK; full throttle 2.3 A is a short burst over rating. Feel them after the first flights; if warm, solder the motors directly and keep the plug only on the battery and camera.
-- AO3400 at 3.3 V gate: about 0.05 ohm, so 0.25 W at full throttle and 0.07 W at hover. OK for SOT-23 on perfboard.
-- 1N5819 flyback diode: 1 A average, 25 A surge. OK for motor turn-off spikes.
-- 100 ohm gate resistor limits ringing; 10k pulldown keeps motors off while the XIAO boots. Without it, motors can twitch at power-up.
-- Boost: about 0.55 A in at 3.3 V, well under the MT3608 4 A switch limit. Keeps the camera at 5 V when motors pull the pack down to 3.2 V.
+- Battery plug: BT2.0, 9 A continuous / 15 A burst. OK.
+- Motor plugs (JST-PH, 2 A per pin): hover 1.2 A OK; full throttle 2.3 A is a short burst over rating. Feel them after flights; if hot, solder that motor direct.
+- AO3400 at 3.3 V gate: about 0.05 ohm, so 0.25 W at full throttle and 0.07 W at hover. OK.
+- Motor PWM is 15 kHz, 8 bit. With a 100 ohm gate resistor each switching edge takes about 0.1-0.2 us. OK.
+- 1N5819 flyback: 1 A average, 25 A surge. OK.
+- 10k gate pulldowns keep motors off while the XIAO boots.
+- Battery divider: 4.35 V full pack gives 2.18 V on D1, inside the ADC range. It draws 21 uA (about 2.5 years to drain a 450 mAh pack, so it can stay connected).
+- Boost: about 0.55 A in at 3.3 V, under the MT3608 4 A switch limit. It keeps the camera at 5 V while motors pull the pack to 3.2 V.
 - Flight time: 450 mAh x 80 % / 5.4 A = about 4 minutes. Set a 3 minute timer.
+
+## Charging
+
+The XIAO charges at only 50 mA (about 9 hours for 450 mAh). Use the BT2.0 USB charger in the order list (1 A, 2 ports, about 30 minutes a pack). Charge outside the drone.
 
 ## Things that can go wrong
 
-1. **Boost voltage.** MT3608 boards often ship set to 12 V or more. Turn the trimmer until the output reads 5.0 V on a multimeter before it ever touches the ESP32-CAM.
-2. **Low battery brownout.** The XIAO runs from the pack through its own 3.3 V regulator. Below about 3.3 V under load it can reset mid-air, and the drone drops. Land at 3 minutes; rest voltage after landing should stay above 3.6 V.
-3. **USB and battery together.** The XIAO charges the pack from USB. Never arm motors with USB plugged in, and never leave a pack charging unattended.
-4. **Reverse battery.** BT2.0 is keyed, but a hand-made pigtail can be wired backwards. Check red to +BAT with a meter before the first plug-in.
-5. **Short circuits.** Check +BAT to GND with a meter (should not beep) before every first plug-in after soldering.
+1. **Boost voltage.** MT3608 boards often ship set to 12 V or more. Set 5.0 V with a multimeter before connecting the camera.
+2. **No low-voltage cutoff.** The firmware only blinks an LED below 3.2 V. Below about 3.3 V under load the XIAO can reset mid-air. Land at 3 minutes.
+3. **Motors twitch at power-up.** The 20 % start pulse turns the props. Plug the battery in with the drone on the ground and hands clear.
+4. **USB and battery together.** Never arm with USB plugged in.
+5. **Reverse battery.** Check the pigtail polarity with a meter before the first plug-in.
+6. **Short circuits.** +BAT to GND must not beep before every first plug-in after soldering.
+7. **Wrong I2C order.** SDA must go to D4 and SCL to D5. Swapped wires give "MPU6050 I2C connection [FAIL]" on the serial log and no flight.
+8. **No INT wire.** The flight loop waits for the gyro interrupt. Without the INT wire it never starts.
 
 ## Easy repair (what unplugs)
 
 | Part | How it comes off | Tools |
 |---|---|---|
-| Battery | BT2.0 plug, slide out of cradle | none |
+| Battery | Pull the filament pin at the rear, unplug BT2.0, slide out | none |
 | Motor | JST plug, push out of the arm ring | none |
 | Prop | Pull off | none |
-| Prop guard | Slide off the motor ring (split collar) | none |
-| XIAO | Pull out of female headers | none |
-| Gyro | JST plug, 2 screws or tape | screwdriver |
+| Prop guard | Slide down off the motor ring | none |
+| XIAO | Unplug antenna, pull out of female headers | none |
 | ESP32-CAM | JST power plug, lift off the pin blocks | none |
+| Gyro | JST plug, peel off foam tape | none |
 | Boost | JST plugs at both ends, double-sided tape | none |
 | Battery cradle | 4 x M2 screws | screwdriver |
 | Driver board | 4 x M2 screws, unplug everything | screwdriver |
-| Frame arm broken | Reprint the frame, move every part over | screwdriver |
+| Broken frame | Reprint, move every part over | screwdriver |
