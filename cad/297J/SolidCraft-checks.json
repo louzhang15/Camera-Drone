@@ -1,0 +1,22 @@
+{
+  "Jdual": {
+    "solids": 207,
+    "openBodies": 0,
+    "overlaps": 0,
+    "pairsNotChecked": 0,
+    "candidates": 407,
+    "budgetExceeded": false,
+    "sweepOverlaps": 0,
+    "sweepUnchecked": 0
+  },
+  "Jlight": {
+    "solids": 179,
+    "openBodies": 0,
+    "overlaps": 0,
+    "pairsNotChecked": 0,
+    "candidates": 351,
+    "budgetExceeded": false,
+    "sweepOverlaps": 0,
+    "sweepUnchecked": 0
+  }
+}

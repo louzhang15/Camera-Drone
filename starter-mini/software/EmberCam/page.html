@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>EMBER Mini</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0d0f12;--panel:#161a20;--line:#2a313b;--txt:#e6e9ee;--dim:#8a94a3;--ok:#2fbf71;--warn:#f0b429;--bad:#e5484d;--acc:#3b82f6}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:13px/1.25 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(150px,27%) 1fr minmax(150px,27%);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pad{position:relative;touch-action:none;display:flex;align-items:center;justify-content:center}
+.base{position:relative;width:min(80%,42vh,190px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,#1c222b 0,#12161b 70%)}
+.base:before,.base:after{content:"";position:absolute;background:var(--line)}
+.base:before{left:50%;top:8%;bottom:8%;width:1px}
+.base:after{top:50%;left:8%;right:8%;height:1px}
+.knob{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;margin:-17% 0 0 -17%;border-radius:50%;background:#3a4452;border:2px solid #556173;box-shadow:0 2px 8px #0008;pointer-events:none}
+.pad.active .knob{background:#4b5a6e;border-color:var(--acc)}
+.plabel{position:absolute;bottom:6px;left:0;right:0;text-align:center;color:var(--dim);font-size:11px;pointer-events:none}
+.thrbar{position:absolute;left:6px;top:15%;bottom:15%;width:6px;border-radius:3px;background:#222a33;overflow:hidden;pointer-events:none}
+.thrbar i{position:absolute;left:0;right:0;bottom:0;background:var(--warn)}
+#mid{position:relative;display:flex;flex-direction:column;min-width:0;padding:4px 2px}
+#bar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-height:28px}
+.chip{padding:3px 7px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.chip b{color:var(--txt);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:4px;vertical-align:0}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}
+select,button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+#view{position:relative;flex:1;min-height:0;margin:4px 0;background:#000;border-radius:8px;overflow:hidden;touch-action:none}
+#video,#demo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#ov{position:absolute;inset:0;width:100%;height:100%}
+#msg{position:absolute;left:6px;right:6px;top:6px;padding:6px 8px;border-radius:6px;background:#000b;color:var(--warn);font-size:12px;display:none;pointer-events:none}
+#tgt{position:absolute;left:6px;bottom:6px;padding:4px 8px;border-radius:6px;background:#000b;font-size:12px;display:none;pointer-events:none}
+#bottom{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#arm{position:relative;width:170px;height:46px;border-radius:23px;background:#2a1517;border:2px solid var(--bad);touch-action:none;flex:none}
+#arm .thumb{position:absolute;top:3px;left:3px;width:36px;height:36px;border-radius:50%;background:var(--bad);pointer-events:none}
+#arm .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.06em;pointer-events:none}
+#arm.armed{background:#12301f;border-color:var(--ok)}
+#arm.armed .thumb{left:auto;right:3px;background:var(--ok)}
+#arm.pending .thumb{background:var(--warn)}
+#vals{color:var(--dim);font:11px ui-monospace,Menlo,monospace;text-align:right;white-space:pre}
+#rot{display:none;position:fixed;inset:0;background:var(--bg);z-index:9;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:20px}
+@media (orientation:portrait){#rot{display:flex}}
+#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 14px;border-radius:10px;display:none;z-index:8;pointer-events:none;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="pad" id="padL"><div class="thrbar"><i id="thrfill"></i></div><div class="base"><div class="knob"></div></div><div class="plabel">THROTTLE / YAW</div></div>
+  <div id="mid">
+    <div id="bar">
+      <span class="chip" id="cLink"><span class="dot" id="dLink"></span><b id="tLink">offline</b></span>
+      <span class="chip" id="cDrone">Drone <b id="tDrone">?</b></span>
+      <span class="chip">Track <select id="cls" aria-label="What to track">
+        <option value="">anything</option><option>person</option><option>dog</option><option>cat</option><option>bird</option>
+        <option>car</option><option>bicycle</option><option>motorcycle</option><option>horse</option><option>sports ball</option>
+        <option>truck</option><option>boat</option><option>off</option></select></span>
+      <span class="chip"><select id="res" aria-label="Video size"><option>QVGA</option><option>HVGA</option><option>VGA</option></select></span>
+      <span class="chip" id="cTrk"><b id="tTrk">tracker loading</b></span>
+    </div>
+    <div id="view">
+      <img id="video" alt="">
+      <canvas id="demo" style="display:none"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="msg"></div>
+      <div id="tgt"></div>
+    </div>
+    <div id="bottom">
+      <div id="arm" role="switch" aria-checked="false"><div class="thumb"></div><div class="lbl" id="armLbl">SLIDE TO ARM</div></div>
+      <div id="vals"></div>
+    </div>
+  </div>
+  <div class="pad" id="padR"><div class="base"><div class="knob"></div></div><div class="plabel">ROLL / PITCH</div></div>
+</div>
+<div id="rot">Turn the phone sideways.<br>EMBER Mini flies in landscape.</div>
+<div id="toast"></div>
+<script type="text/worker" id="detw">
+// Detector worker: loads TF.js + COCO-SSD from the SD card and returns boxes. Nothing else.
+let model = null;
+self.onmessage = async e => {
+  const d = e.data;
+  if (d.type === "load") {
+    try {
+      importScripts(d.base + "tf.min.js", d.base + "coco-ssd.min.js");
+      model = await cocoSsd.load({ base: "lite_mobilenet_v2", modelUrl: d.base + "ssdlite_mobilenet_v2/model.json" });
+      postMessage({ type: "ready", backend: tf.getBackend() });
+    } catch (err) { postMessage({ type: "fail", err: String(err && err.message || err) }); }
+  } else if (d.type === "frame") {
+    let dets = [];
+    try { dets = await model.detect(d.bmp, 10, 0.45); } catch (err) {}
+    d.bmp.close();
+    postMessage({ type: "dets", dets });
+  }
+};
+</script>
+<script>
+"use strict";
+// ============================================================================
+// EMBER Mini pilot page. Served by the ESP32-CAM, or opened as a file for a demo.
+// Flight commands come ONLY from the two sticks and the ARM switch (module "Link").
+// The tracker ("Track" module) draws boxes and text. It has no access to Link.
+// ============================================================================
+const Q = new URLSearchParams(location.search);
+const DEMO = location.protocol === "file:" || Q.has("demo");
+const HOST = location.hostname || "192.168.43.200";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function toast(t, ms = 1500) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = "none", ms); }
+
+// Block page scroll, pinch zoom and double-tap zoom on iOS.
+for (const ev of ["touchstart", "touchmove"]) document.addEventListener(ev, e => { if (e.target.tagName !== "SELECT") e.preventDefault(); }, { passive: false });
+document.addEventListener("gesturestart", e => e.preventDefault());
+
+// ---------------------------------------------------------------- Sticks ----
+// Each pad owns at most one pointer. Motion is relative to where the finger lands,
+// so touching the pad never jumps the throttle.
+class Stick {
+  constructor(pad, opts) {
+    this.pad = pad; this.base = pad.querySelector(".base"); this.knob = pad.querySelector(".knob");
+    this.throttle = !!opts.throttle;   // y holds its value (0..1), x springs
+    this.x = 0; this.y = this.throttle ? 0 : 0;
+    this.pid = null;
+    pad.addEventListener("pointerdown", e => this.down(e));
+    pad.addEventListener("pointermove", e => this.move(e));
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(t, e => this.up(e));
+    this.draw();
+  }
+  radius() { return this.base.getBoundingClientRect().width / 2 || 80; }
+  down(e) {
+    if (this.pid !== null) return;
+    e.preventDefault();
+    this.pid = e.pointerId;
+    try { this.pad.setPointerCapture(e.pointerId); } catch (_) {}
+    this.sx = e.clientX; this.sy = e.clientY; this.y0 = this.y;
+    this.pad.classList.add("active");
+  }
+  move(e) {
+    if (e.pointerId !== this.pid) return;
+    e.preventDefault();
+    const r = this.radius();
+    this.x = clamp((e.clientX - this.sx) / r, -1, 1);
+    if (this.throttle) this.y = clamp(this.y0 - (e.clientY - this.sy) / (2 * r), 0, 1);
+    else this.y = clamp(-(e.clientY - this.sy) / r, -1, 1);
+    this.draw();
+  }
+  up(e) {
+    if (e.pointerId !== this.pid) return;
+    this.pid = null; this.x = 0;
+    if (!this.throttle) this.y = 0;
+    this.pad.classList.remove("active");
+    this.draw();
+  }
+  release() { this.pid = null; this.x = 0; if (!this.throttle) this.y = 0; this.pad.classList.remove("active"); this.draw(); }
+  draw() {
+    const r = this.radius();
+    const ky = this.throttle ? (0.5 - this.y) * 2 : -this.y;
+    this.knob.style.transform = `translate(${this.x * r * 0.8}px,${ky * r * 0.8}px)`;
+    if (this.throttle) $("thrfill").style.height = (this.y * 100).toFixed(0) + "%";
+  }
+}
+const left = new Stick($("padL"), { throttle: true });
+const right = new Stick($("padR"), {});
+window.addEventListener("blur", () => { left.release(); right.release(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { left.release(); right.release(); } });
+
+function sticks() { return { thr: left.y, yaw: left.x, roll: right.x, pitch: right.y }; }
+
+// ---------------------------------------------------------------- Link ------
+// The only code that sends anything to the drone side.
+const Link = (() => {
+  const SEND_MS = 33;           // 30 Hz stick messages; camera failsafe is 300 ms
+  const log = [];               // last 400 messages, for tests and debugging
+  let ws = null, seq = 0, open = false, lastStatus = 0, rtt = null, status = {};
+  let demoState = "disarmed", demoArmAt = 0;
+
+  function record(m) { log.push(m); if (log.length > 400) log.shift(); }
+  function send(m) {
+    record(m);
+    if (DEMO) return demoRecv(m);
+    if (ws && ws.readyState === 1) ws.send(m);
+  }
+  // Demo stand-in for the camera: same arm rule (throttle at bottom), no network.
+  function demoRecv(m) {
+    const p = m.split(",");
+    if (p[0] === "A" && p[1] === "1") {
+      if (left.y > 0.05) return onMsg({ armfail: "throttle not at bottom" });
+      demoState = "armed"; demoArmAt = performance.now();
+    } else if (p[0] === "A") demoState = "disarmed";
+    else if (p[0] === "P") return onMsg({ pong: +p[1] });
+    if (p[0] === "S" && (seq % 6)) return;
+    const thr = demoState === "armed" && left.y > 0.03 ? Math.round(12000 + (left.y - 0.03) / 0.97 * 38000) : 0;
+    onMsg({ st: demoState, thr, wifi: true, rssi: -40, ssid: "DEMO", sd: false, cam: true, res: $("res").value });
+  }
+  function onMsg(j) {
+    if ("pong" in j) { rtt = performance.now() - j.pong; return; }
+    if (j.armfail) { toast("Not armed: " + j.armfail); return; }
+    if (j.err) { toast(j.err); return; }
+    if (j.st) { status = j; lastStatus = performance.now(); ui(); }
+  }
+  function connect() {
+    if (DEMO) { open = true; return; }
+    try { ws = new WebSocket(`ws://${HOST}:82/ws`); } catch (e) { setTimeout(connect, 1000); return; }
+    ws.onopen = () => { open = true; };
+    ws.onclose = () => { open = false; ws = null; setTimeout(connect, 1000); };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
+    ws.onmessage = ev => { try { onMsg(JSON.parse(ev.data)); } catch (_) {} };
+  }
+  function tick() {
+    if (!open) return;
+    const s = sticks();
+    seq++;
+    send(`S,${seq},${s.thr.toFixed(3)},${s.yaw.toFixed(3)},${s.roll.toFixed(3)},${s.pitch.toFixed(3)}`);
+    if (seq % 15 === 0) send(`P,${performance.now().toFixed(0)}`);
+  }
+  function ui() {
+    const fresh = performance.now() - lastStatus < 1000;
+    const d = $("dLink");
+    d.className = "dot " + (fresh ? (rtt !== null && rtt > 150 ? "warn" : "ok") : "");
+    $("tLink").textContent = DEMO ? "demo" : fresh ? (rtt === null ? "link" : `${rtt.toFixed(0)} ms`) : (open ? "no status" : "offline");
+    $("tDrone").textContent = !fresh ? "?" : status.wifi ? `${status.rssi} dBm` : "no Wi-Fi";
+    const armed = fresh && (status.st === "armed" || status.st === "unlocking");
+    const a = $("arm");
+    a.classList.toggle("armed", armed);
+    a.setAttribute("aria-checked", armed);
+    $("armLbl").textContent = armed ? "ARMED  tap to stop" : (status.st === "failsafe" ? "FAILSAFE  slide to arm" : "SLIDE TO ARM");
+    const s = sticks();
+    $("vals").textContent = `thr ${s.thr.toFixed(2)}  yaw ${s.yaw.toFixed(2)}\nroll ${s.roll.toFixed(2)}  pit ${s.pitch.toFixed(2)}\n${fresh ? status.st + " " + (status.thr || 0) : ""}`;
+  }
+  connect();
+  setInterval(tick, SEND_MS);
+  setInterval(ui, 200);
+  return {
+    arm() { if (left.y > 0.05) { toast("Throttle all the way down to arm"); return; } send("A,1"); },
+    disarm() { send("A,0"); },
+    res(v) { send("R," + v); },
+    armed() { return status.st === "armed" || status.st === "unlocking"; },
+    log, get status() { return status; },
+  };
+})();
+
+// ARM switch: slide right to arm, tap anywhere on it to disarm.
+(() => {
+  const a = $("arm"), th = a.querySelector(".thumb");
+  let pid = null, sx = 0;
+  a.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (Link.armed()) { Link.disarm(); return; }
+    pid = e.pointerId; sx = e.clientX;
+    try { a.setPointerCapture(pid); } catch (_) {}
+    a.classList.add("pending");
+  });
+  a.addEventListener("pointermove", e => {
+    if (e.pointerId !== pid) return;
+    const w = a.clientWidth - 46;
+    th.style.left = 3 + clamp(e.clientX - sx, 0, w) + "px";
+  });
+  const end = e => {
+    if (e.pointerId !== pid) return;
+    pid = null; a.classList.remove("pending"); th.style.left = "";
+    if (e.type === "pointerup" && e.clientX - sx > (a.clientWidth - 46) * 0.75) Link.arm();
+  };
+  a.addEventListener("pointerup", end);
+  a.addEventListener("pointercancel", end);
+})();
+$("res").addEventListener("change", e => { Link.res(e.target.value); });
+
+// ---------------------------------------------------------------- Video -----
+const view = $("view"), img = $("video"), demoCv = $("demo"), ov = $("ov");
+const Demo = (() => {
+  // Synthetic scene: moving shapes that the fake detector reports as COCO classes.
+  const objs = [
+    { cls: "person", w: 0.12, h: 0.38, c: "#d9825b", ph: 0 },
+    { cls: "dog", w: 0.2, h: 0.14, c: "#9b7653", ph: 2 },
+    { cls: "car", w: 0.28, h: 0.16, c: "#4a7fd6", ph: 4 },
+  ];
+  const W = 320, H = 240;
+  function boxes(t) {
+    return objs.map((o, i) => {
+      const cx = 0.5 + 0.32 * Math.sin(t / 2400 + o.ph), cy = 0.55 + 0.18 * Math.sin(t / 1700 + o.ph * 1.3) * (i === 2 ? 0.3 : 1);
+      return { cls: o.cls, c: o.c, x: (cx - o.w / 2) * W, y: (cy - o.h / 2) * H, w: o.w * W, h: o.h * H };
+    });
+  }
+  function draw(t) {
+    demoCv.width = W; demoCv.height = H;
+    const g = demoCv.getContext("2d");
+    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#5c7da3"); sky.addColorStop(1, "#c7d3c0");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#6c8f4f"; g.fillRect(0, H * 0.7, W, H * 0.3);
+    for (const b of boxes(t)) { g.fillStyle = b.c; g.fillRect(b.x, b.y, b.w, b.h); }
+    g.fillStyle = "#fff"; g.font = "11px sans-serif"; g.fillText("DEMO VIDEO " + new Date(t + performance.timeOrigin).toLocaleTimeString(), 6, 14);
+  }
+  function detect(t) {
+    return boxes(t).map(b => ({ class: b.cls, score: 0.7 + 0.25 * Math.random(),
+      bbox: [b.x + (Math.random() - 0.5) * 4, b.y + (Math.random() - 0.5) * 4, b.w, b.h] }));
+  }
+  return { W, H, draw, detect };
+})();
+
+if (DEMO) {
+  img.style.display = "none"; demoCv.style.display = "block";
+  (function loop(t) { Demo.draw(t); requestAnimationFrame(loop); })(performance.now());
+} else {
+  img.crossOrigin = "anonymous";   // stream sends Access-Control-Allow-Origin: *
+  const startStream = () => { img.src = `http://${HOST}:81/stream?t=${Date.now()}`; };
+  img.onerror = () => setTimeout(startStream, 1500);
+  startStream();
+}
+function srcSize() { return DEMO ? [Demo.W, Demo.H] : [img.naturalWidth || 320, img.naturalHeight || 240]; }
+// Rectangle where the video is drawn inside #view (object-fit: contain).
+function fitRect() {
+  const vw = view.clientWidth, vh = view.clientHeight, [sw, sh] = srcSize();
+  const s = Math.min(vw / sw, vh / sh);
+  return { x: (vw - sw * s) / 2, y: (vh - sh * s) / 2, s, sw, sh };
+}
+
+// ---------------------------------------------------------------- Track -----
+// Display only. Reads frames, writes the overlay canvas and the text under it.
+const Track = (() => {
+  const tracks = []; let nextId = 1, lockedId = null, lostAt = 0, mode = "none", fps = 0, offset = null;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function iou(a, b) {
+    const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]);
+    const x2 = Math.min(a[0] + a[2], b[0] + b[2]), y2 = Math.min(a[1] + a[3], b[1] + b[3]);
+    const i = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+    const u = a[2] * a[3] + b[2] * b[3] - i;
+    return u > 0 ? i / u : 0;
+  }
+  // Greedy IoU matching, same class only. Tracks survive 8 missed frames.
+  function update(dets, now) {
+    const pairs = [];
+    tracks.forEach((t, ti) => dets.forEach((d, di) => {
+      if (t.cls === d.class) { const v = iou(t.box, d.bbox); if (v > 0.25) pairs.push([v, ti, di]); }
+    }));
+    pairs.sort((a, b) => b[0] - a[0]);
+    const usedT = new Set(), usedD = new Set();
+    for (const [, ti, di] of pairs) {
+      if (usedT.has(ti) || usedD.has(di)) continue;
+      usedT.add(ti); usedD.add(di);
+      const t = tracks[ti], d = dets[di];
+      t.box = t.box.map((v, k) => v * 0.3 + d.bbox[k] * 0.7);
+      t.score = d.score; t.missed = 0; t.seen = now; t.hits++;
+    }
+    for (let i = tracks.length - 1; i >= 0; i--) {
+      if (!usedT.has(i)) { tracks[i].missed++; if (tracks[i].missed > 8) tracks.splice(i, 1); }
+    }
+    dets.forEach((d, di) => { if (!usedD.has(di)) tracks.push({ id: nextId++, cls: d.class, box: d.bbox.slice(), score: d.score, missed: 0, seen: now, hits: 1 }); });
+    if (lockedId !== null && !tracks.some(t => t.id === lockedId)) { if (!lostAt) lostAt = now; } else lostAt = 0;
+  }
+  function wanted(d) { const c = $("cls").value; return c !== "off" && (!c || d.class === c); }
+  function draw() {
+    const r = fitRect(), dpr = window.devicePixelRatio || 1;
+    ov.width = view.clientWidth * dpr; ov.height = view.clientHeight * dpr;
+    const g = ov.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cx = r.x + r.sw * r.s / 2, cy = r.y + r.sh * r.s / 2;
+    g.strokeStyle = "#fff6"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(cx - 10, cy); g.lineTo(cx + 10, cy); g.moveTo(cx, cy - 10); g.lineTo(cx, cy + 10); g.stroke();
+    let lockTxt = "";
+    if (lockedId === null) offset = null;
+    for (const t of tracks) {
+      if (t.missed > 2 && t.id !== lockedId) continue;
+      const [x, y, w, h] = t.box, X = r.x + x * r.s, Y = r.y + y * r.s, W = w * r.s, H = h * r.s;
+      const locked = t.id === lockedId;
+      g.lineWidth = locked ? 3 : 1.5; g.strokeStyle = locked ? "#f0b429" : "#2fbf71";
+      g.strokeRect(X, Y, W, H);
+      const label = `#${t.id} ${t.cls} ${(t.score * 100).toFixed(0)}%`;
+      g.font = "12px -apple-system,sans-serif";
+      g.fillStyle = locked ? "#f0b429" : "#2fbf71"; g.fillRect(X, Y - 15, g.measureText(label).width + 6, 15);
+      g.fillStyle = "#000"; g.fillText(label, X + 3, Y - 4);
+      if (locked) {
+        const tx = X + W / 2, ty = Y + H / 2;
+        g.strokeStyle = "#f0b429"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]);
+        const dx = ((x + w / 2) / r.sw - 0.5) * 200, dy = ((y + h / 2) / r.sh - 0.5) * 200;
+        lockTxt = `Locked #${t.id} ${t.cls}: ${Math.abs(dx).toFixed(0)}% ${dx >= 0 ? "right" : "left"}, ${Math.abs(dy).toFixed(0)}% ${dy >= 0 ? "low" : "high"}`;
+        offset = { id: t.id, cls: t.cls, dx: dx / 100, dy: dy / 100 };
+      }
+    }
+    const tg = $("tgt");
+    if (lockedId !== null && !lockTxt) lockTxt = `Target #${lockedId} lost` + (lostAt ? ` ${((performance.now() - lostAt) / 1000).toFixed(1)} s` : "");
+    tg.style.display = lockTxt ? "block" : "none"; tg.textContent = lockTxt;
+    $("tTrk").textContent = mode === "none" ? $("tTrk").textContent : `${mode === "coco" ? "COCO" : mode} ${fps.toFixed(1)} fps`;
+  }
+  // Tap a box to lock it. Tap empty video to unlock.
+  ov.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const r = fitRect(), b = ov.getBoundingClientRect();
+    const px = (e.clientX - b.left - r.x) / r.s, py = (e.clientY - b.top - r.y) / r.s;
+    let best = null;
+    for (const t of tracks) {
+      const [x, y, w, h] = t.box;
+      if (px >= x && px <= x + w && py >= y && py <= y + h && (!best || w * h < best.box[2] * best.box[3])) best = t;
+    }
+    lockedId = best ? best.id : null; lostAt = 0; offset = null;
+    if (best) toast(`Locked #${best.id} ${best.cls}`, 800);
+  });
+  function msg(t) { const m = $("msg"); m.textContent = t; m.style.display = t ? "block" : "none"; }
+  // The detector runs in a Web Worker. TF.js can block a thread for seconds while it
+  // compiles shaders; in a worker that never delays the 30 Hz stick messages.
+  let worker = null, pending = null;
+  function startWorker() {
+    return new Promise(resolve => {
+      try {
+        const url = URL.createObjectURL(new Blob([$("detw").textContent], { type: "text/javascript" }));
+        worker = new Worker(url);
+      } catch (e) { resolve({ ok: false, err: "no Web Worker: " + e }); return; }
+      const t = setTimeout(() => resolve({ ok: false, err: "model load timed out" }), 120000);
+      worker.onmessage = e => {
+        const d = e.data;
+        if (d.type === "ready" || d.type === "fail") { clearTimeout(t); resolve({ ok: d.type === "ready", err: d.err, backend: d.backend }); }
+        else if (d.type === "dets" && pending) { const p = pending; pending = null; p(d.dets); }
+      };
+      worker.onerror = e => { clearTimeout(t); resolve({ ok: false, err: e.message || "worker error" }); };
+      worker.postMessage({ type: "load", base: location.origin + "/models/" });
+    });
+  }
+  async function loadModel() {
+    $("tTrk").textContent = "loading model";
+    const r = await startWorker();
+    if (r.ok) { msg(""); backend = r.backend || ""; return true; }
+    msg("Tracking off: model files not found on the SD card (/models/...). See sdcard/README.md. Video and flying still work. (" + r.err + ")");
+    $("tTrk").textContent = "tracker off"; mode = "none";
+    return false;
+  }
+  let backend = "";
+  // Frame for the detector: the current MJPEG frame if the browser lets us read it
+  // (the stream sends Access-Control-Allow-Origin), else one JPEG from /capture.
+  let useCapture = false;
+  async function frame() {
+    if (!useCapture) {
+      if (!img.naturalWidth) return null;
+      try { return await createImageBitmap(img); } catch (e) { useCapture = true; }
+    }
+    const r = await fetch("/capture", { cache: "no-store" });
+    if (!r.ok) return null;
+    return await createImageBitmap(await r.blob());
+  }
+  function detectInWorker(bmp) {
+    return new Promise(res => { pending = res; worker.postMessage({ type: "frame", bmp }, [bmp]); });
+  }
+  async function run() {
+    let last = performance.now();
+    for (;;) {
+      const now = performance.now();
+      let dets = [];
+      try {
+        if ($("cls").value === "off") { await sleep(200); }
+        else if (mode === "fake") { dets = Demo.detect(now); await sleep(66); }
+        else if (mode === "coco") { const f = await frame(); if (f) dets = await detectInWorker(f); else await sleep(200); }
+        else { await sleep(500); continue; }
+      } catch (e) { await sleep(300); }
+      update(dets.filter(wanted), performance.now());
+      const t = performance.now(); fps = fps * 0.8 + 0.2 * (1000 / Math.max(1, t - last)); last = t;
+    }
+  }
+  (function paint() { draw(); requestAnimationFrame(paint); })();
+  (async () => {
+    if (DEMO && !Q.has("realdet")) { mode = "fake"; msg(""); $("tTrk").textContent = "fake detector"; }
+    else if (await loadModel()) mode = "coco";
+    run();
+  })();
+  return { tracks, get lockedId() { return lockedId; }, get offset() { return offset; }, get mode() { return mode; } };
+})();
+
+window.ember = { left, right, Link, Track, DEMO };
+</script>
+</body>
+</html>

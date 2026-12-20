@@ -1,0 +1,10 @@
+graphify-out/
+__pycache__/
+.venv/
+*.onnx
+*.caffemodel
+*.tflite
+*.pt
+.~*.solidcraft.lock
+*-review.zip
+*.solidcraft.bak

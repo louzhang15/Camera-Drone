@@ -1,0 +1,4 @@
+Project,Copies on aircraft,Layers,Slicer grams per plate,Seconds per plate,Round openings sampled on layer 3,Minimum centerline offset from nominal edge mm,3MF SHA256
+03H-Bracket,1,105,7.06,2261,2,0.205,ea6a2040f161e7e9ad6d01c17a962369e748140ae538bfc5c30b832b3fc95cae
+04H-Colour,1,7,1.44,675,2,0.206,b88ddf60725f6c37a6eaff230ed8bfd5b3b241f6e5f09e47bfa96c6ad28194c6
+08H-Thermal,1,7,1.94,719,6,0.207,a2891de589f873a610a4589931a6848031a9f2cd544e0909acc64a9d4ac7ab83

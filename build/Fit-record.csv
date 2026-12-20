@@ -1,0 +1,22 @@
+Check,Design reference,Measured or vendor confirmation,Status
+Motor underside adjacent,8.49 mm for primary plate,,HOLD
+Motor underside opposite,12 mm for primary plate,,HOLD
+Shaft retainer to carbon relief,5.2 mm opening and free rotation,,HOLD
+Motor thread limits,Maker min and max for base,,HOLD
+Base screw projection,Length minus real grip including washers,,HOLD
+Hub screw centres,5 mm shown or confirm 6 mm actual,,HOLD
+Hub screw projection,Length minus seated hub grip within maker limits,,HOLD
+Lead reach,Each phase incl slack and strain relief,,HOLD
+Stack revision,Matched SpeedyBee V4 BLS 55A stack and original cable,,HOLD
+Stack pin order,Continuity with all power disconnected,,HOLD
+Power lead,Factory EC5 pack and device-side mate documented current and polarity,,HOLD
+Capacitor,Confirm polarity and clearance including insulated leads,,HOLD
+Camera voltage,Verify loaded input and temperature downstream of diode,,HOLD
+Camera supply isolation,Test USB and regulated power separately,,HOLD
+5 V FC branch,Confirm RC and GPS loads including peak,,HOLD
+Static clearance,No intrusion into oversize template at all mounts,,HOLD
+Guard deflection,Compare matched physical loads at each arc midpoint,,HOLD
+Guard condition,No cracks layer separation or residual set after test,,HOLD
+All-up mass and balance,Measure both configurations,,HOLD
+Thrust at lowest loaded voltage,2x busiest hover motor with guard installed,,HOLD
+Peak current and temperature,Full 4S check under protected test conditions,,HOLD
