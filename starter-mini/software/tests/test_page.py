@@ -222,8 +222,11 @@ def make_jpeg():
 class MockCam:
     """Port 8080: page + /models + /capture. Port 81: /stream. Port 82: /ws."""
 
-    def __init__(self, models_dir):
+    def __init__(self, models_dir, drop_first_ws=False):
         self.jpeg = make_jpeg()
+        self.drop_first_ws = drop_first_ws   # close the first WebSocket after 1 s (camera reboot)
+        self.ws_conns = 0
+        self.stream_hits = 0
         self.ws_msgs = []
         self.ws_times = []
         self.models_dir = models_dir
@@ -261,6 +264,7 @@ class MockCam:
                     self.end_headers()
                     self.wfile.write(mock.jpeg)
                 elif path == "/stream":
+                    mock.stream_hits += 1
                     self.send_response(200)
                     self.send_header("Content-Type", "multipart/x-mixed-replace;boundary=embercamframe")
                     self.send_header("Access-Control-Allow-Origin", "*")
@@ -292,6 +296,12 @@ class MockCam:
         state = {"st": "disarmed", "thr": 0.0}
 
         async def handler(ws):
+            self.ws_conns += 1
+            if self.drop_first_ws and self.ws_conns == 1:
+                async def drop():
+                    await asyncio.sleep(1.0)
+                    await ws.close()
+                asyncio.ensure_future(drop())
             async for m in ws:
                 self.ws_msgs.append(m)
                 if m.startswith("S,"):
@@ -349,6 +359,27 @@ class ServedPage(unittest.TestCase):
             t = cam.ws_times
             self.max_gap = max((b - a for a, b in zip(t, t[1:])), default=99)
             return res, list(cam.ws_msgs), errs, console, list(cam.model_hits)
+        finally:
+            cam.close()
+            time.sleep(0.3)
+
+    def test_reconnect_restarts_video(self):
+        # Camera drops the WebSocket (reboot, Wi-Fi loss). The page must reconnect, keep
+        # sending sticks, and re-request the MJPEG stream (Safari can freeze on the last frame).
+        cam = MockCam(None, drop_first_ws=True)
+        try:
+            with sync_playwright() as pw:
+                b = launch(pw)
+                p = b.new_context(**IPHONE).new_page()
+                errs = []
+                p.on("pageerror", lambda e: errs.append(str(e)))
+                p.goto("http://127.0.0.1:8080/", wait_until="commit")
+                p.wait_for_timeout(4000)
+                b.close()
+            self.assertEqual(errs, [])
+            self.assertGreaterEqual(cam.ws_conns, 2, "page did not reconnect the WebSocket")
+            self.assertGreaterEqual(cam.stream_hits, 2, "video stream was not restarted after reconnect")
+            self.assertGreater(len([m for m in cam.ws_msgs if m.startswith("S,")]), 60)
         finally:
             cam.close()
             time.sleep(0.3)

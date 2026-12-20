@@ -46,6 +46,9 @@ static const IPAddress CAM_MASK(255, 255, 255, 0);
 static const uint16_t LOCAL_UDP_PORT     = 2399;
 static const uint32_t CONTROL_PERIOD_MS  = 20;       // 50 Hz
 static const int      JPEG_QUALITY       = 12;       // 10 = better, 20 = smaller
+// Every video byte crosses the flight board's radio twice (camera -> drone AP -> phone),
+// on the same channel as the stick packets. Capping the frame rate keeps airtime free.
+static const uint32_t STREAM_MAX_FPS     = 15;
 // ===================================================================================
 
 // AI-Thinker ESP32-CAM pin map
@@ -292,7 +295,12 @@ static esp_err_t stream_handler(httpd_req_t *req) {
   httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
   httpd_resp_set_hdr(req, "Cache-Control", "no-store");
   esp_err_t r = ESP_OK;
+  const uint32_t gap_ms = 1000 / STREAM_MAX_FPS;
+  uint32_t last_ms = millis() - gap_ms;
   while (r == ESP_OK) {
+    uint32_t since = millis() - last_ms;
+    if (since < gap_ms) vTaskDelay(pdMS_TO_TICKS(gap_ms - since));
+    last_ms = millis();
     camera_fb_t *fb = esp_camera_fb_get();
     if (!fb) { vTaskDelay(pdMS_TO_TICKS(10)); continue; }
     int hl = snprintf(part, sizeof(part), STREAM_PART, (unsigned)fb->len);
@@ -320,7 +328,10 @@ static esp_err_t ws_handler(httpd_req_t *req) {
   pkt.type = HTTPD_WS_TYPE_TEXT;
   esp_err_t r = httpd_ws_recv_frame(req, &pkt, 0);
   if (r != ESP_OK) return r;
-  if (pkt.len == 0 || pkt.len > 95) return ESP_OK;
+  if (pkt.len == 0) return ESP_OK;
+  // The payload of a frame we do not read would stay in the socket and corrupt the next
+  // frame header, so an oversized frame closes this connection (the page reconnects).
+  if (pkt.len > 95) return ESP_FAIL;
   uint8_t buf[96];
   pkt.payload = buf;
   r = httpd_ws_recv_frame(req, &pkt, pkt.len);
@@ -340,8 +351,9 @@ static esp_err_t ws_handler(httpd_req_t *req) {
   bool armed_ok = false;
   if (is_pilot) {
     switch (m.type) {
-      case ember::MsgType::STICKS: pilot_fd = fd; ctl->on_sticks(m.sticks, now); break;
-      case ember::MsgType::ARM: pilot_fd = fd; armed_ok = ctl->request_arm(now); break;
+      case ember::MsgType::STICKS: pilot_fd = fd; ctl->on_sticks(m.sticks, now, fd); break;
+      // ARM checks the throttle of this phone's own last stick message (fd), not another's.
+      case ember::MsgType::ARM: armed_ok = ctl->request_arm(now, fd); if (armed_ok) pilot_fd = fd; break;
       case ember::MsgType::DISARM: ctl->disarm(); break;
       default: break;
     }

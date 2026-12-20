@@ -13,9 +13,11 @@ rows=[
 ("Wiring","JST-PH 2.0 connector kit with crimped leads (2 and 5 pin)",1,12.00,"CAD","Estimate","https://www.amazon.ca/s?k=jst+ph+2.0+connector+kit+pre-crimped","Every motor, the gyro and the camera plug in, so a broken part unplugs instead of being cut out."),
 ("Wiring","2.54 mm female headers, 7 pin (pack)",1,3.00,"CAD","Estimate","https://universal-solder.ca/","The XIAO plugs into these on the driver board, so it can be swapped."),
 ("Wiring","Capacitors: 220 uF 6.3 V low-ESR x2, 10 uF ceramic x2",1,3.00,"CAD","Estimate","https://www.digikey.ca/","Smooths motor noise on the battery line and the camera 5 V line."),
+("Power","BetaFPV BT2.0 USB charger and voltage tester V2 (2 ports, 1 A)",1,6.99,"USD","Listed as available","https://betafpv.com/collections/bt2-0-battery-related/products/bt2-0-battery-charger-and-voltage-tester-v2","Needed: the XIAO charges at only 50 mA. Also shows pack voltage."),
+("Wiring","Battery sense: 2 x 100k 1 % resistors and 1 x 100 nF capacitor",1,1.00,"CAD","Estimate","https://www.digikey.ca/","Lets the flight board read battery voltage on D1."),
+("Frame","Double-sided foam tape (thin)",1,4.00,"CAD","Estimate","https://www.amazon.ca/s?k=double+sided+foam+tape+thin","Mounts the gyro and boost; foam damps vibration."),
 ("Frame","M2 x 6 mm self-tapping screws (pack)",1,6.00,"CAD","Estimate","https://www.amazon.ca/s?k=m2+self+tapping+screws","4 hold the battery cradle, 4 hold the driver board."),
-("Power","1S USB LiPo charger",1,15.00,"CAD","Estimate, optional","https://rotorvillage.ca/","Optional. The XIAO can charge a pack over USB-C, just slowly."),
-("Frame","PETG printed frame, battery cradle, 4 prop guards, fit coupon",1,0.00,"CAD","Your filament","","About 40 g of PETG on the A1 including the coupon."),
+("Frame","PETG printed frame, battery cradle, 4 prop guards, fit coupon",1,0.00,"CAD","Your filament","","About 45 g of PETG on the A1 including the coupon. A 25 mm piece of filament is the battery locking pin."),
 ]
 out=[list(r)+[round(r[3]*(R if r[4]=='USD' else 1),2)] for r in rows]
 for o in out: o.append(round(o[8]*o[2],2))

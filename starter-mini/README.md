@@ -1,4 +1,4 @@
-# EMBER Mini | Starter drone, about C$146
+# EMBER Mini | Starter drone, about C$163
 
 A small 1S brushed quad to prove the iPhone controls and camera tracking before spending on Revision K. Nothing ordered or built yet.
 
@@ -14,10 +14,10 @@ A small 1S brushed quad to prove the iPhone controls and camera tracking before 
 
 | | EMBER Mini | Revision K |
 |---|---:|---:|
-| Parts cost | about C$146 (C$161 with charger) | about C$840 |
-| Weight | about 75 g, 84 g with guards | about 757 g |
+| Parts cost | about C$163 | about C$840 |
+| Weight | about 78 g, 87 g with guards | about 757 g |
 | Motors | 4 × 8520 brushed, 65 mm props | 4 × 2004 brushless, 5 in props |
-| Thrust to weight | about 1.6-2.1 (unverified) | 3.5 |
+| Thrust to weight | about 1.5-2.0 (unverified) | 3.5 |
 | Flight time | about 3-4 min | about 4-6 min |
 | Control range | Wi-Fi, about 30-50 m | Wi-Fi from the phone, plus a physical radio |
 | Wind | Indoors or calm days only | Light wind |
@@ -44,7 +44,18 @@ The iPhone page, the tracking code and the PETG skills all carry over. The ESP32
 | `CHECKS.md` | Printability, interference, tolerance fit, strength, weight |
 | `EMBER-Mini-order-list.xlsx` | Parts with links and prices |
 
-## Changes after the checks (20 Dec)
+## Second review pass (20 Dec)
+
+- Flight binary checked line by line: motor pins and I2C order corrected, gyro INT wire required, battery divider added on D1.
+- Gyro now on foam tape with a stated orientation; the old posts were removed.
+- Arm roots got gussets: crash stress down from 19 to 10.5 MPa.
+- Prop guards redesigned to print with no supports.
+- Battery cradle resized for the 15 mm BT2.0 pack, with a front stop and a filament locking pin.
+- Rear tab added for the XIAO's Wi-Fi antenna, which the board needs.
+- BT2.0 USB charger moved into the core list (the XIAO charges at 50 mA).
+- Camera firmware: 4 bugs fixed (see `CHECKS.md`).
+
+## Changes after the first checks (20 Dec)
 
 - Battery plug changed from PH2.0 (about 2 A) to BT2.0 (9 A). The drone pulls about 5-6 A hovering.
 - Every motor, the gyro and the camera power now plug in (JST-PH), so a broken part swaps without soldering.
