@@ -105,5 +105,6 @@ The XIAO charges at only 50 mA (about 9 hours for 450 mAh). Use the BT2.0 USB ch
 | Gyro | JST plug, peel off foam tape | none |
 | Boost | JST plugs at both ends, double-sided tape | none |
 | Battery cradle | 4 x M2 screws | screwdriver |
-| Driver board | 4 x M2 screws, unplug everything | screwdriver |
+| Cover | Pull 2 filament pins, tilt off | none |
+| Driver board | Unplug everything, pull the XIAO, 2 x M2 screws | screwdriver |
 | Broken frame | Reprint, move every part over | screwdriver |

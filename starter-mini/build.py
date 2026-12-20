@@ -16,8 +16,8 @@ rows=[
 ("Power","BetaFPV BT2.0 USB charger and voltage tester V2 (2 ports, 1 A)",1,6.99,"USD","Listed as available","https://betafpv.com/collections/bt2-0-battery-related/products/bt2-0-battery-charger-and-voltage-tester-v2","Needed: the XIAO charges at only 50 mA. Also shows pack voltage."),
 ("Wiring","Battery sense: 2 x 100k 1 % resistors and 1 x 100 nF capacitor",1,1.00,"CAD","Estimate","https://www.digikey.ca/","Lets the flight board read battery voltage on D1."),
 ("Frame","Double-sided foam tape (thin)",1,4.00,"CAD","Estimate","https://www.amazon.ca/s?k=double+sided+foam+tape+thin","Mounts the gyro and boost; foam damps vibration."),
-("Frame","M2 x 6 mm self-tapping screws (pack)",1,6.00,"CAD","Estimate","https://www.amazon.ca/s?k=m2+self+tapping+screws","4 hold the battery cradle, 4 hold the driver board."),
-("Frame","PETG printed frame, battery cradle, 4 prop guards, fit coupon",1,0.00,"CAD","Your filament","","About 45 g of PETG on the A1 including the coupon. A 25 mm piece of filament is the battery locking pin."),
+("Frame","M2 x 6 mm self-tapping screws (pack)",1,6.00,"CAD","Estimate","https://www.amazon.ca/s?k=m2+self+tapping+screws","4 hold the battery cradle, 2 hold the driver board."),
+("Frame","PETG printed frame, battery cradle, cover, 4 prop guards, fit coupon",1,0.00,"CAD","Your filament","","About 50 g of PETG on the A1 including the coupon. Filament offcuts make the pins: one 25 mm battery pin and two 6 mm cover pins. 4 straightened paperclips stiffen the cradle legs."),
 ]
 out=[list(r)+[round(r[3]*(R if r[4]=='USD' else 1),2)] for r in rows]
 for o in out: o.append(round(o[8]*o[2],2))
