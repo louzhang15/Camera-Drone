@@ -1,0 +1,15 @@
+# EMBER dual-camera bench carrier
+
+![Front view of EMBER with board outlines](layout.svg)
+
+Print [EMBER.stl](EMBER.stl) in Bambu Studio at 100% in millimeters, text readable from above, flat side down. The [A1 quick start guide](https://cdn1.bambulab.com/documentation/quick-start-b5f1a684f77/A1%20Combo%20Quick%20Start_V0%28EN%29.pdf#page=30) lists PETG as suitable. Start with the A1 0.4 mm nozzle, 0.20 mm layers, 3 walls, 100% infill and supports off. Select the installed build plate and the preset matching your spool (Generic PETG for ordinary unbranded PETG). Follow the spool manufacturer's drying and temperature recommendations. Let the plate cool, then check flatness and clear any strings in the slots. This thin part is for indoor bench testing at room temperature only. It has no flight attachment or thermal protection.
+
+The exported solid measures 59.7 × 36.2 × 1.4 mm. Its 1,884 mm³ volume suggests about 2.41 g in solid PETG using the [Bambu PETG HF data sheet](https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf#page=2) density of 1.28 g/cm³ before hardware. Your filament density may differ. PETG can deform in heat. Keep this part away from fires. Weigh the real assembly including wiring, pads, straps, antenna and power supply. The model passes a single-body watertight mesh check. No physical print or fit test has been done.
+
+- Left bay uses the [Adafruit 4407](https://www.adafruit.com/product/4407) envelope of 25.7 × 17.7 × 16 mm. Keep the left connector clear.
+- Right bay uses the [Seeed XIAO ESP32S3 Sense](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) nominal 21 × 17.8 × 15 mm envelope including its stacked camera board. Orient USB-C to the right. Allow space under the connector for the cable shell. Use boards without pin headers.
+- Print [layout.svg](layout.svg) on paper at actual size and check its 10 mm scale bar before comparing your boards. There is a 9 mm gap between nominal footprints. The flat plate uses insulating pads for positioning. It has no snap features.
+- With power disconnected, place small nonconductive foam adhesive pads on the solid rails under flat, component-free PCB areas. Check underside clearance and cable access before pressing down. Eight 4.2 × 2.2 mm slots outside the board footprints allow wire strain relief. Route ties behind the plate. Never strap across either board, camera or flex cable. Check for rocking, solder contact and obstructions before powering up.
+- Both optics face outward from the open top. Secure the plate upright in a separate bench fixture with EMBER readable for a forward view. Check both image edges for occlusion and verify image rotation with a test target. The views have different fields of view and parallax. Compare readings with the processor cold and warm to check for thermal drift.
+
+To modify the plate, install numpy, trimesh and Shapely 2.1 with GEOS ≥3.10, edit dimensions in [build.py](build.py), then run python cad/build.py from the project root. This regenerates the STL and verifies its volume and board-to-slot spacing. The paper template shows the original dimensions only.

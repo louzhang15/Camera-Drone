@@ -1,0 +1,38 @@
+Part,estimate_g,low_g,high_g,x_mm,y_mm,z_mm,mode,basis
+Carbon plate,158.04,148,168,-0.007,0,2,both,CAD volume x 1.55 g/cm3
+Tray,35.73,32.16,39.3,0,-31.405,-37.092,both,Studio grams at solid centroid
+Roof,29,26.1,31.9,-0.28,-0.026,33.324,both,Studio grams at solid centroid
+Foot,7.06,6.35,7.77,0.153,54.76,42.064,both,Studio grams at solid centroid
+GPS deck,5.21,4.69,5.73,0,-51,68.762,both,Studio grams at solid centroid
+GPS bezel,2.56,2.3,2.82,0,-51,78.744,both,Studio grams at solid centroid
+RGB sled,1.44,1.3,1.58,-19.716,59.7,64.751,both,Studio grams at solid centroid
+IR sled,1.94,1.75,2.13,20.288,59.7,66.319,dual,Studio grams at solid centroid
+Four guards,77.52,69.77,85.27,0,0,21,both,4 x 19.38 g
+Guard screws washers nuts,42.44,33,46,0,0,11.2,both,12 steel bounding solids x 7.85 g/cm3
+Guard spacers,6.22,5,8,0,0,9,both,12 aluminium CAD volumes
+Frame pillars and posts,21,17,27,0,-9,8,both,340 mm hollow aluminium estimate
+Post fasteners and feet,17,11,26,0,-5,-6,both,Allowance
+Bare motors,66,65.6,66.4,0,0,11.4,both,EMAX x4 without leads
+Motor phase leads,14,9,22,0,0,7,both,Including possible extensions
+Motor and prop bolts,9,6,14,0,0,9,both,24 fasteners assumed
+Propellers,11.12,11,13,0,0,21.5,both,4 x Gemfan 2.78 g
+Pack body,165,155,175,0,19.5,-22.5,both,177 g pack less estimated 12 g tail
+Pack tail and EC5 half,12,10,15,0,-65,-22,both,Included in pack. Approximate split between lead and fixed plug
+Device EC5 and supply cable,18,11,29,-9,-66,10,both,Device side only
+Battery straps and pad,10,6,15,0,13,-25,both,Straps at -3 and 25 plus centred pad
+Flight board,10.5,10,11,0,0,23.9,both,SpeedyBee
+4 in 1 ESC,23.5,23,25,0,0,12,both,SpeedyBee
+Stack mount and harness,9,6,14,0,0,17,both,Allowance
+Capacitor,6,4,9,0,-31,26,both,Allowance
+GPS,12,11,14,0,-51,75,both,Foxeer
+GPS hardware and cable,5,3,9,3,-44,55,both,Allowance
+Receiver and antenna,4,2,7,0,42,10.5,both,Allowance
+Regulator,2.3,2,3,4,-43,12.5,both,Pololu
+Camera power harness,5,3,9,2,10,33,both,Allowance
+Sense plus antenna,4.47,4,6,-22,70,71.5,both,Seeed with antenna
+RGB hardware and pads,2.5,1.4,4,-17,59,56,both,Two steel bolt sets and retention
+Thermal lead parked,1.5,1,3,-14,56,76,light,Cable retained
+Thermal lead connected,1.5,1,3,-3,60,71.5,dual,Same cable
+Thermal board,3.5,3.3,4,22,72,71.5,dual,Adafruit 4407
+Thermal hardware,2,1.4,5,15,59,57,dual,Two steel sets and four nylon sets with spacers
+Misc retention and solder,9,4,20,0,0,8,both,Allowance

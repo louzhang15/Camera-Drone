@@ -1,0 +1,8 @@
+Project,Copies on aircraft,Layers,Slicer grams per plate,Seconds per plate,Round openings sampled on layer 3,Minimum centerline offset from nominal edge mm,3MF SHA256
+00-Fit-gauge,0,20,17.88,3250,22,0.199,c7592e6a7dadb3dde3eb3e8f0399b79f52e210bf9cd142a4f17d39b296de8d8a
+01-Battery,1,195,35.25,6622,4,0.204,8a00b6f48a80940e4d7abb1d4a01bd27b73ad4a28ca6d053ae4f21bda7ab9047
+02-Cover,1,130,29.0,5473,4,0.203,c2928425157e36c2e0a654daeae7a06e4eb2297c0ae7ebfa4b4cd48fbd300bde
+03-Bracket,1,105,7.97,2201,2,0.203,4f965a0832cc6edafcdd2de11a3f2ce4dbb9d6c4b9eb5ea191c23a6a825db8ce
+04-Camera,1,7,2.29,919,2,0.204,60f4d4e512839733ca271f32c237eea0d06ff252f771c3bc5b09b8520a7bb7e5
+05-Ring,4,70,22.88,3533,4,0.201,349b99f0b73931f8e9f1984c54c596fadaff0202cea35fc036948c6d24b87931
+06-GPS,1,35,5.1,1425,2,0.201,bd47dc46b995bbe7c78b707d9165dc80c4d84eb4d62ceb13c02613a91f9449f7

@@ -1,0 +1,37 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EMBER H · Lift and balance</title>
+<style>
+*{box-sizing:border-box}body{margin:30px auto;max-width:780px;padding:0 18px;background:#f4f5f0;color:#153747;font:16px/1.5 system-ui}h1{line-height:1.1}small{font-weight:650;color:#166663;letter-spacing:.07em}section{background:white;padding:18px;border-radius:12px;margin:15px 0}select,input{font:inherit;border:1px solid #9eafb1;border-radius:6px;padding:6px;max-width:100%}input{width:110px}label{display:block;margin:8px 0}#chart{display:block;margin:auto;width:100%;max-width:390px}#summary{font-size:19px;font-weight:650}#margin{border-left:5px solid #dc7529;padding-left:12px}#scales{display:grid;grid-template-columns:1fr 1fr;gap:5px}#scales label input{display:block}p{margin:10px 0}svg text{fill:#153747;font-size:14px;text-anchor:middle;font-weight:600}a{color:#11616a}
+</style>
+<small>EMBER  /  REVISION H</small><h1>Lift and balance</h1>
+<p>Static estimates only. The orange dot marks the horizontal centre of gravity. Each motor label shows required hover thrust in grams-force.</p>
+<section><label>Load case <select id=mode><option value=1>Colour only</option><option value=4 selected>Colour + thermal</option><option value=2>Colour only · heavy</option><option value=5>Colour + thermal · heavy</option><option value=m>My four scale readings</option></select></label>
+<div id=entry hidden>Weigh the unpowered aircraft upright with the battery disconnected and secured, at four level foot contacts 56 mm across and 82 mm fore to aft. Remove props. Enter grams viewed from above, cameras forward.<div id=scales><label>Front left<input type=number min=0 step=any id=s0></label><label>Front right<input type=number min=0 step=any id=s1></label><label>Rear left<input type=number min=0 step=any id=s2></label><label>Rear right<input type=number min=0 step=any id=s3></label></div>
+<label>Removed props and hardware, total g <input type=number min=0 step=any id=extra></label>Assumes the removed mass is evenly distributed.</div>
+<svg id=chart viewBox="0 0 360 306"><text x="180" y="16">FRONT</text><path d="M75 54L285 264M75 264L285 54" stroke="#adc6c4" stroke-width="10"/><path d="M140 159h80M180 119v80" stroke="#153747"/><circle cx="75" cy="54" r="38" fill="#deeeec"/><text id="f0" x="75" y="59"></text><circle cx="285" cy="54" r="38" fill="#deeeec"/><text id="f1" x="285" y="59"></text><circle cx="75" cy="264" r="38" fill="#deeeec"/><text id="f2" x="75" y="269"></text><circle cx="285" cy="264" r="38" fill="#deeeec"/><text id="f3" x="285" y="269"></text><circle id=dot cx=180 cy=159 r=4 fill="#d7510b"/></svg>
+<p id=summary aria-live=polite></p>
+<label>Available thrust per motor, gf <input type=number id=cap min=0 step=any value=670></label>
+<p id=margin></p>
+<p>670 gf is the published maximum at 16 V. Try 502.5 or 435.5 gf to test hypothetical losses of 25% or 35%. Replace with the weakest measured guarded motor result at the lowest intended loaded voltage.</p>
+</section><p>2× is a design target. This calculator cannot certify flight, structural strength or electrical capacity. <a href="https://cdn.shopify.com/s/files/1/1126/9610/files/EMAX-ECO-II-2004-Brushless-Motor-thrust-test-3.jpg?v=1642704720">EMAX chart</a></p>
+<script>
+const data=[[716.47,-0.328,-4.238],[816.63,-0.399,-4.657],[947.98,-0.513,-5.178],[722.92,-0.131,-3.607],[824.07,-0.198,-4.018],[959.11,-0.257,-4.365]],el=id=>document.getElementById(id),v=id=>el(id).valueAsNumber;
+function show(){
+ const k=el('mode').value, manual=k==='m';
+ el('entry').hidden=!manual;
+ let m,x,y;
+ if(manual){
+ const a=[0,1,2,3].map(i=>v('s'+i)),e=v('extra');
+ if(a.every(q=>Number.isFinite(q)&&q>0)&&Number.isFinite(e)&&e>=0){
+ m=a.reduce((s,q)=>s+q,e);x=28*(-a[0]+a[1]-a[2]+a[3])/m;y=41*(a[0]+a[1]-a[2]-a[3])/m}
+ }else [m,x,y]=data[k];
+ const valid=m>0;
+ el('dot').style.display=valid?'':'none';
+ const f=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([i,j])=>m/4*(1+(i*x+j*y)/105));
+ f.forEach((t,i)=>el('f'+i).textContent=valid?t.toFixed(1)+' gf':'—');
+ el('summary').textContent=valid?m.toFixed(1)+' g · '+Math.abs(x).toFixed(2)+' mm '+(x<0?'left':'right')+' · '+Math.abs(y).toFixed(2)+' mm '+(y<0?'aft':'forward'):'Enter four positive readings and the removed mass.';
+ if(valid){el('dot').setAttribute('cx',180+x);el('dot').setAttribute('cy',159-y)}
+ const h=Math.max(...f),p=v('cap')/h;
+ el('margin').textContent=!valid?'':!(p>0)?'Enter available thrust.':'Busiest motor margin '+p.toFixed(2)+'×. Aim for at least '+Math.ceil(h*2)+' gf per motor. '+(p<1?'Insufficient for level hover.':p<2?'Below the 2× target.':'Meets the arithmetic target only.');
+}
+document.addEventListener('input',show);show();
+</script></html>
