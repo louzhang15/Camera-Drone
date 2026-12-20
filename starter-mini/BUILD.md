@@ -11,10 +11,11 @@ Settings: 0.4 nozzle, 0.2 mm layers, 4 walls, 25 % gyroid, textured PEI plate, G
 3. `print/01-Frame.3mf` (no supports).
 4. `print/02-BatteryCradle.3mf` (no supports).
 5. `print/03-Guard-x4.3mf`: put 4 copies on the plate. No supports needed. Optional for the first flights.
+6. `print/04-Cover.3mf`: light grey PETG (#c9ccd1), roof down, no supports, 2 walls, about 5.3 g.
 
 ## 2. Driver board
 
-1. Cut the perfboard to 40 x 24 mm. Drill or check the 4 corner holes line up with the frame posts (35 x 19 mm spacing).
+1. Cut the perfboard to 40 x 24 mm. Drill 2 holes on the board centre line, 19 mm apart (model Y -29.5 and -10.5, X 0). Keep 2.5 mm clear of copper and parts around each hole.
 2. Solder two 7 pin female headers for the XIAO.
 3. Solder 4 AO3400 channels: 100 ohm gate resistor from the XIAO pin, 10k gate to GND, source to GND bus, drain to the motor plug pin 2, 1N5819 from drain to +BAT (band to +BAT). Pins: J1 from D8, J2 from D3, J3 from D2, J4 from D0 (see `WIRING.md`).
 4. Battery sense: 100k from +BAT to D1, 100k from D1 to GND, 100 nF from D1 to GND.
@@ -36,12 +37,14 @@ Follow `software/README.md`: ESP-Drone on the XIAO, EmberCam on the ESP32-CAM, c
 ## 5. Assemble
 
 1. Screw the battery cradle under the frame (4 x M2).
-2. Screw the driver board onto its 4 posts (4 x M2), plug in the XIAO.
+2. Screw the driver board down with 2 x M2 x 6 into the 2 centre-line posts. The 2 side rests support its edges. Plug the XIAO in after the screws.
 3. Stick the GY-521 chip side up on foam tape between the camera pin blocks: Y arrow to the tail, X arrow to the left. Plug in J6.
 4. Clip the antenna onto the XIAO U.FL socket and stick the antenna flat on the rear tab.
 5. Press each motor into its ring so the wires exit through the slit and run in the groove under the arm. Plug into J1-J4 following the table in `WIRING.md`.
 6. Set the ESP32-CAM pins into the pin blocks, lens to the nose. Plug in its power lead and the boost.
 7. Slide a battery into the cradle from the rear with a thin foam strip on top, lead facing back. Push a 25 mm piece of 1.75 mm filament through the two rear holes to lock it.
+8. Fit the cover: lift its rear, slide the 2 nose tabs under the front edge of the ESP32-CAM board with the camera through the window, lower the rear. Push a 6 mm piece of 1.75 mm filament through each side hole into the frame ear. To remove, pull both pins and tilt it off.
+9. Push a straightened paperclip into the 1.1 mm hole in each cradle leg (9 mm deep) to stiffen the legs.
 
 ## 6. Before the first battery
 

@@ -15,9 +15,9 @@ A small 1S brushed quad to prove the iPhone controls and camera tracking before 
 | | EMBER Mini | Revision K |
 |---|---:|---:|
 | Parts cost | about C$163 | about C$840 |
-| Weight | about 78 g, 87 g with guards | about 757 g |
+| Weight | about 84 g, 93 g with guards | about 757 g |
 | Motors | 4 × 8520 brushed, 65 mm props | 4 × 2004 brushless, 5 in props |
-| Thrust to weight | about 1.5-2.0 (unverified) | 3.5 |
+| Thrust to weight | about 1.4-1.9 (unverified) | 3.5 |
 | Flight time | about 3-4 min | about 4-6 min |
 | Control range | Wi-Fi, about 30-50 m | Wi-Fi from the phone, plus a physical radio |
 | Wind | Indoors or calm days only | Light wind |
@@ -43,6 +43,13 @@ The iPhone page, the tracking code and the PETG skills all carry over. The ESP32
 | `WIRING.md` | Wiring diagram, pin map, current budget, electrical checks, easy repair table |
 | `CHECKS.md` | Printability, interference, tolerance fit, strength, weight |
 | `EMBER-Mini-order-list.xlsx` | Parts with links and prices |
+
+## Styled version, Variant A (20 Dec)
+
+- New light grey cover (5.3 g) over the electronics, held by 2 nose tabs and 2 filament pins. See `cad/EMBER-Mini-cover.png`.
+- Driver board now screws down with 2 centre-line screws; the 4 corner posts became 2 side rests.
+- Cradle legs take a paperclip wire for strength.
+- Weight now about 84 g without guards, 93 g with them.
 
 ## Second review pass (20 Dec)
 
