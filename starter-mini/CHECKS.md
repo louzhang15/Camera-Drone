@@ -8,7 +8,7 @@ CAD: `cad/EMBER-Mini.solidcraft`. Every bought part is modelled as a dummy body 
 |---|---|---|---|---:|
 | 00 Fit coupon | 76 x 30 x 8 | flat | none | 5.9 cm3 |
 | 01 Frame | 88 x 90 x 14 | plate on bed | none (2.2 mm wire-groove bridges) | 13.4 cm3 |
-| 02 Battery cradle | 53 x 66 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.0 cm3 |
+| 02 Battery cradle | 53 x 66 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.1 cm3 |
 | 03 Prop guard x4 | 69 x 69 x 27 | base on bed | none (11.6 mm bridges between posts) | 2.2 cm3 each |
 
 Overhangs were measured from the exported STLs: every face steeper than 45 degrees that is not on the bed is a short bridge. The guards were redesigned in this pass: the old ones needed tree supports.
@@ -38,7 +38,7 @@ PETG on the A1 usually prints holes 0.1 to 0.2 mm small. Print the fit coupon fi
 | ESP32-CAM pin holes (0.64 mm pins) | 1.0 | 0.9 / 1.0 / 1.1 |
 | Battery pin hole (1.75 mm filament) | 1.9 | |
 | M2 screw pilot in frame | 1.7 | self-tapping |
-| M2 clearance in cradle | 2.3 | |
+| M2 clearance in cradle | 2.3 | 2 mm boss under the flange, so an M2 x 6 screw ends flush with the plate top |
 
 ## Structural
 
@@ -52,6 +52,11 @@ Crash case: the drone (about 85 g) lands on one motor at 20 g, so 16.7 N acts at
 | Old design, plate edge | 6 mm | 19 MPa | 0.4 MPa |
 
 PETG is about 40-50 MPa along the layers, so the crash safety factor rose from about 2 to about 4. Arm tip bend in that crash fell from 0.5 to 0.3 mm.
+
+## Known limits, not changed
+
+- The front guards' inner posts sit 15 to 25 degrees off the camera axis and show at the edges of the image. Tracking still works; take the front guards off for clean video.
+- Motors are held by press fit only. If a motor loosens after crashes, add a drop of hot glue or a wrap of tape on the can, or reprint the frame with the next smaller bore from the coupon.
 
 ## Weight and thrust (estimate, verify on a scale)
 
