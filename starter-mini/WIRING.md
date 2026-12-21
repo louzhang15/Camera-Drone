@@ -7,7 +7,7 @@ Everything that can break plugs in. Only the driver board itself is soldered. Pi
 ```
  BT2.0 battery (1S, 3.0-4.35 V)
       |
- BT2.0 pigtail (22 AWG) ---- soldered to DRIVER BOARD (40 x 24 perfboard)
+ BT2.0 male plug on 22 AWG lead ---- soldered to DRIVER BOARD (40 x 24 perfboard)
                                 |
    +BAT bus --+-----------+-------------+-----------------+------------------+
               |           |             |                 |                  |
@@ -22,7 +22,7 @@ Everything that can break plugs in. Only the driver board itself is soldered. Pi
 
    J6 gyro (JST-PH 5 pin) to GY-521: 3V3, GND, SDA (D4), SCL (D5), INT (D9)
 
-   BOOST (MT3608, set to 5.0 V first) OUT --- JST-PH 2 pin --- ESP32-CAM 5V / GND
+   BOOST (Adafruit MiniBoost 4654, fixed 5.2 V, EN left open) OUT --- JST-PH 2 pin --- ESP32-CAM 5V / GND
                                                (pigtail soldered to the top of the 5V and GND header pins,
                                                 220 uF across it at the camera)
 
@@ -66,7 +66,7 @@ The plain XIAO ESP32S3 has no antenna on the board. It ships with a U.FL antenna
 | XIAO flight board with Wi-Fi AP | 0.15 A | 0.25 A |
 | **Total from battery** | **about 5.4 A** | **about 10 A** |
 
-- Battery: 450 mAh 30C = 13.5 A. OK.
+- Battery: Lava II 480 mAh 95C = 45 A. OK.
 - Battery plug: BT2.0, 9 A continuous / 15 A burst. OK.
 - Motor plugs (JST-PH, 2 A per pin): hover 1.2 A OK; full throttle 2.3 A is a short burst over rating. Feel them after flights; if hot, solder that motor direct.
 - AO3400 at 3.3 V gate: about 0.05 ohm, so 0.25 W at full throttle and 0.07 W at hover. OK.
@@ -74,20 +74,25 @@ The plain XIAO ESP32S3 has no antenna on the board. It ships with a U.FL antenna
 - 1N5819 flyback: 1 A average, 25 A surge. OK.
 - 10k gate pulldowns keep motors off while the XIAO boots.
 - Battery divider: 4.35 V full pack gives 2.18 V on D1, inside the ADC range. It draws 21 uA (about 2.5 years to drain a 450 mAh pack, so it can stay connected).
-- Boost: about 0.55 A in at 3.3 V, under the MT3608 4 A switch limit. It keeps the camera at 5 V while motors pull the pack to 3.2 V.
-- Flight time: 450 mAh x 80 % / 5.4 A = about 4 minutes. Set a 3 minute timer.
+- Boost: MiniBoost (TPS61023) gives 5.2 V at up to 1 A from 3 to 5 V in. The camera needs 0.31 A peak at 5 V, about 0.55 A in at 3.3 V. It keeps the camera powered while motors pull the pack to 3.2 V.
+- Flight time: 480 mAh x 80 % / 5.4 A = about 4 minutes. Set a 3 minute timer.
 
 ## Charging
 
-The XIAO charges at only 50 mA (about 9 hours for 450 mAh). Use the BT2.0 USB charger in the order list (1 A, 2 ports, about 30 minutes a pack). Charge outside the drone.
+The XIAO charges at only 50 mA, so charge packs outside the drone on the Adafruit 4410 USB-C charger from the robot.
+
+1. Make a charge lead: a BT2.0 female plug on one end, a JST-PH 2 pin plug on the other. Match the + marks on the BT2.0 shell to the charger's + pad and check with a meter before the first charge.
+2. Close the charger's 500 mA solder jumper (it ships at 100 mA). A 480 mAh pack then takes about 1 hour.
+3. The charger stops at 4.2 V. The Lava II is rated to 4.35 V, so it gets about 90 % of its capacity. That is safe and normal.
+4. Never leave a charging pack alone. Use the LiPo bag from the robot kit.
 
 ## Things that can go wrong
 
-1. **Boost voltage.** MT3608 boards often ship set to 12 V or more. Set 5.0 V with a multimeter before connecting the camera.
+1. **Boost voltage.** The MiniBoost is fixed at 5.2 V. Still meter its output once before connecting the camera.
 2. **No low-voltage cutoff.** The firmware only blinks an LED below 3.2 V. Below about 3.3 V under load the XIAO can reset mid-air. Land at 3 minutes.
 3. **Motors twitch at power-up.** The 20 % start pulse turns the props. Plug the battery in with the drone on the ground and hands clear.
 4. **USB and battery together.** Never arm with USB plugged in.
-5. **Reverse battery.** Check the pigtail polarity with a meter before the first plug-in.
+5. **Reverse battery.** Check the BT2.0 lead polarity with a meter before the first plug-in.
 6. **Short circuits.** +BAT to GND must not beep before every first plug-in after soldering.
 7. **Wrong I2C order.** SDA must go to D4 and SCL to D5. Swapped wires give "MPU6050 I2C connection [FAIL]" on the serial log and no flight.
 8. **No INT wire.** The flight loop waits for the gyro interrupt. Without the INT wire it never starts.
@@ -97,7 +102,7 @@ The XIAO charges at only 50 mA (about 9 hours for 450 mAh). Use the BT2.0 USB ch
 - Front motor leads run in the arm groove, come up through the plate opening under the gyro (2 mm gap), then run back under the driver board (3 mm gap) to the side plugs.
 - Rear motor leads come up through the plate opening under the driver board.
 - The camera 5 V lead comes up just behind the ESP32-CAM board, then runs forward on top of the board beside the pin row to the 5V and GND pins.
-- The BT2.0 pigtail leaves the driver board at its rear edge and drops off the back of the plate, under the cover's rear wall, down to the battery plug.
+- The BT2.0 power lead leaves the driver board at its rear edge and drops off the back of the plate, under the cover's rear wall, down to the battery plug.
 - Every motor plug can be plugged and unplugged with the cover on.
 
 ## Easy repair (what unplugs)

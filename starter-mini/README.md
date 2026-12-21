@@ -1,4 +1,4 @@
-# EMBER Mini | Starter drone, about C$163
+# EMBER Mini | Starter drone, about C$182 delivered
 
 A small 1S brushed quad to prove the iPhone controls and camera tracking before spending on Revision K. Nothing ordered or built yet.
 
@@ -14,8 +14,8 @@ A small 1S brushed quad to prove the iPhone controls and camera tracking before 
 
 | | EMBER Mini | Revision K |
 |---|---:|---:|
-| Parts cost | about C$163 | about C$840 |
-| Weight | about 84 g, 93 g with guards | about 757 g |
+| Parts cost | about C$182 with shipping, all here by about 29 Dec | about C$840 |
+| Weight | about 83 g, 92 g with guards | about 757 g |
 | Motors | 4 × 8520 brushed, 65 mm props | 4 × 2004 brushless, 5 in props |
 | Thrust to weight | about 1.4-1.9 (unverified) | 3.5 |
 | Flight time | about 3-4 min | about 4-6 min |
@@ -26,6 +26,17 @@ A small 1S brushed quad to prove the iPhone controls and camera tracking before 
 | Crash durability | Cheap printed parts, motors wear out | Carbon plate and guards |
 
 The thrust and flight time are estimates. 8520 motors on 65 mm props usually lift 30-40 g each on 1S. Weigh the finished drone before the first flight.
+
+## Fast parts list (21 Dec)
+
+Everything comes from 3 Canadian-shipping stores, so it arrives in about 3 to 8 days instead of 3 to 5 weeks. See `EMBER-Mini-order-list.xlsx`.
+
+- Rotor Village (Manitoba, checked live): BetaFPV Lava II 480 mAh BT2.0 4 pack and BT2.0 plugs. Pick UPS and order before 11 AM Montreal time.
+- DigiKey (1 to 2 days, duties paid): XIAO ESP32S3, Adafruit MiniBoost 5 V, MOSFETs, diodes, resistors, capacitors, headers, perfboard.
+- Amazon.ca Prime: ESP32-CAM with USB board, 8520 motors, 65 mm props, GY-521, JST-PH kit.
+- Owned: the Adafruit 4410 USB-C LiPo charger from the robot charges the packs through a BT2.0 lead.
+
+Design changes for this list: cradle pocket widened to 16.1 mm for the 15.5 mm Lava II pack, MT3608 replaced by the fixed 5.2 V MiniBoost (no trimmer to set), BT2.0 plug on the drone lead instead of a pigtail, one motor set instead of two. The ELEGOO ESP32 boards from the robot were not used: they are 3 times the XIAO's size and the prebuilt flight binary only runs on the XIAO.
 
 ## What carries over to K
 
@@ -59,7 +70,7 @@ The iPhone page, the tracking code and the PETG skills all carry over. The ESP32
 - Prop guards redesigned to print with no supports.
 - Battery cradle resized for the 15 mm BT2.0 pack, with a front stop and a filament locking pin.
 - Rear tab added for the XIAO's Wi-Fi antenna, which the board needs.
-- BT2.0 USB charger moved into the core list (the XIAO charges at 50 mA).
+- A separate charger is needed because the XIAO charges at 50 mA. The robot's Adafruit 4410 charger now does this job.
 - Camera firmware: 4 bugs fixed (see `CHECKS.md`).
 
 ## Changes after the first checks (20 Dec)
