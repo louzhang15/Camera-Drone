@@ -92,6 +92,14 @@ The XIAO charges at only 50 mA (about 9 hours for 450 mAh). Use the BT2.0 USB ch
 7. **Wrong I2C order.** SDA must go to D4 and SCL to D5. Swapped wires give "MPU6050 I2C connection [FAIL]" on the serial log and no flight.
 8. **No INT wire.** The flight loop waits for the gyro interrupt. Without the INT wire it never starts.
 
+## Wire routing
+
+- Front motor leads run in the arm groove, come up through the plate opening under the gyro (2 mm gap), then run back under the driver board (3 mm gap) to the side plugs.
+- Rear motor leads come up through the plate opening under the driver board.
+- The camera 5 V lead comes up just behind the ESP32-CAM board, then runs forward on top of the board beside the pin row to the 5V and GND pins.
+- The BT2.0 pigtail leaves the driver board at its rear edge and drops off the back of the plate, under the cover's rear wall, down to the battery plug.
+- Every motor plug can be plugged and unplugged with the cover on.
+
 ## Easy repair (what unplugs)
 
 | Part | How it comes off | Tools |
@@ -105,6 +113,6 @@ The XIAO charges at only 50 mA (about 9 hours for 450 mAh). Use the BT2.0 USB ch
 | Gyro | JST plug, peel off foam tape | none |
 | Boost | JST plugs at both ends, double-sided tape | none |
 | Battery cradle | 4 x M2 screws | screwdriver |
-| Cover | Pull 2 filament pins, tilt off | none |
+| Cover | Pull 2 filament pins, tilt off. Then the XIAO, camera board and gyro lift out | none |
 | Driver board | Unplug everything, pull the XIAO, 2 x M2 screws | screwdriver |
 | Broken frame | Reprint, move every part over | screwdriver |
