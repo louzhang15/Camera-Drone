@@ -84,6 +84,9 @@ Changed: cradle pocket 15.6 to 16.1 mm for the Lava II 480 pack, MiniBoost body 
 - Cradle STL: floor bridge 16 mm, window bridges unchanged, no supports. Volume 6.0 cm3, about 7.6 g solid.
 - Cradle side walls 1.35 mm. The cradle only carries the 12.6 g pack, so this is fine for PETG.
 - Electrical: MiniBoost 1 A limit against a 0.55 A peak draw; Lava II 95C against a 10 A peak.
+- Print files against the CAD: frame, cover, guard and fit coupon STLs match their CAD bodies and did not change. Only `02-BatteryCradle` changed.
+- Software rerun 21 Dec: 328 control checks, 10 packet tests and 7 page tests pass, including the real detector model. The firmware needs no change for the new parts.
+- Charging: the Adafruit 4410 has a JST-PH socket. The adapter is one BT2.0 female plug (from the 5 pair pack) soldered to one JST-PH 2 pin lead (from the kit). Both are in the order list.
 - Weight about 83 g, 92 g with guards. Crash stress drops slightly with the lighter boost, so the safety factor stays about 4.
 
 ## Known limits, not changed
