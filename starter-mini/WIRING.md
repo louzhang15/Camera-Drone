@@ -105,6 +105,30 @@ The XIAO charges at only 50 mA, so charge packs outside the drone on the Adafrui
 - The BT2.0 power lead leaves the driver board at its rear edge and drops off the back of the plate, under the cover's rear wall, down to the battery plug.
 - Every motor plug can be plugged and unplugged with the cover on.
 
+## Space for wires and repairs
+
+Measured in the CAD on 21 Dec. The cover lifts off without tools, so everything on top is open to fingers once it is off.
+
+| Place | Room | What it is for |
+|---|---:|---|
+| Behind the boost | 5.5 mm | Input lead and its JST plug. The boost was moved forward 5.3 mm to make this room; it had 0.2 mm |
+| In front of the boost | 5.4 mm | Output lead to the camera |
+| Under the driver board | 3 mm | Front motor leads run back to the side plugs |
+| Under the gyro | 2 mm | Front motor leads come up through the plate |
+| Gyro top to camera board | 4.7 mm | Gyro 5 wire lead and the camera 5 V lead |
+| Motor plugs to cover wall | 1.3 to 1.7 mm | Plug bodies; the wires leave through the side openings |
+| XIAO shield to cover roof | 1.0 mm | No wires go over the XIAO; route them beside it |
+| BT2.0 plug to cradle | 2.1 mm | Finger grip on the battery plug |
+| Arm wire groove | 2.2 x 1.5 mm | Two 0.8 mm motor wires side by side |
+
+Lead rules, so a part can be lifted out and swapped:
+
+- Cut every lead 15 mm longer than its path and fold the extra into a small loop beside its plug.
+- Front motor leads are about 100 mm, rear about 60 mm. Motor wires are shorter than that, so splice them to the pre-crimped JST leads and cover the joint with heat shrink.
+- Gyro lead 45 mm, boost input 50 mm, camera 5 V lead 70 mm, battery power lead 60 mm.
+- Do not glue or zip-tie any wire. A dab of tape in the arm groove is enough.
+- Keep the area over the XIAO and the camera chip free of wires, or the cover will not snap down.
+
 ## Easy repair (what unplugs)
 
 | Part | How it comes off | Tools |

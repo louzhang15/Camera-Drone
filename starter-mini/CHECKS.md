@@ -34,7 +34,7 @@ SolidCraft interference check on all bodies: **0 collisions** apart from the exp
 | Guard to neighbour guard | 11.1 mm |
 | Guard collar to motor ring | 0.15 mm a side (sliding fit, set by the coupon) |
 | Battery to cradle | Lava II 480 (15.5 mm): 0.3 mm a side, 1.9 mm on top for a 2 mm foam strip. Older 15 mm packs: 0.55 mm a side |
-| MiniBoost to cradle wall | 0.2 mm (taped to the plate underside) |
+| MiniBoost to cradle wall | 0.2 mm at its side (taped to the plate underside); 5.5 mm behind and 5.4 mm in front for its leads |
 | MiniBoost to cover | 2.5 mm |
 | BT2.0 plug to cradle | 2.1 mm |
 
