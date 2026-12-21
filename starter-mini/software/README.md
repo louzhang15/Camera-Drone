@@ -165,7 +165,7 @@ What the firmware does with the reading (`pm_esplane.c:340-420`, `pm_esplane.h:3
 - Thrust is not compensated for voltage (`ENABLE_THRUST_BAT_COMPENSATED` is commented out in `motors.h`).
 - `CONFIG_ADC1_PIN=10` in sdkconfig is not the battery pin on the S3. `adc_esp32.c:40` hard-codes ADC1 channel 1.
 
-If D1 is left floating, the ADC reads noise, `pm.vbat` in cfclient shows nonsense, and the low-battery LED pattern may run. Flight is not affected. There is no low-voltage motor cutoff in either case. Land when the drone sags, or after 4 minutes on a 450 mAh pack, until battery telemetry exists.
+If D1 is left floating, the ADC reads noise, `pm.vbat` in cfclient shows nonsense, and the low-battery LED pattern may run. Flight is not affected. There is no low-voltage motor cutoff in either case. Land when the drone sags, or after 3 minutes on a 480 mAh pack, until battery telemetry exists.
 
 ### Flight controller limits
 
