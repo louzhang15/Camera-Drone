@@ -11,7 +11,7 @@ Settings: 0.4 nozzle, 0.2 mm layers, 4 walls, 25 % gyroid, textured PEI plate, G
 3. `print/01-Frame.3mf` (no supports).
 4. `print/02-BatteryCradle.3mf` (no supports).
 5. `print/03-Guard-x4.3mf`: put 4 copies on the plate. No supports needed. Optional for the first flights.
-6. `print/04-Cover.3mf`: light grey PETG (#c9ccd1), roof down, no supports, 2 walls, about 5.3 g.
+6. `print/04-Cover.3mf`: light grey PETG (#c9ccd1), roof down, no supports, 2 walls, about 5.2 g.
 
 ## 2. Driver board
 
@@ -32,6 +32,8 @@ Settings: 0.4 nozzle, 0.2 mm layers, 4 walls, 25 % gyroid, textured PEI plate, G
 
 ## 4. Flash firmware (USB only, no battery)
 
+The cover has a 15 mm USB-C slot, so the XIAO can be flashed with the cover on. Take the guards off first: a long USB-C plug touches the rear guards.
+
 Follow `software/README.md`: ESP-Drone on the XIAO, EmberCam on the ESP32-CAM, copy `software/sdcard` to the micro SD card.
 
 ## 5. Assemble
@@ -40,8 +42,8 @@ Follow `software/README.md`: ESP-Drone on the XIAO, EmberCam on the ESP32-CAM, c
 2. Screw the driver board down with 2 x M2 x 6 into the 2 centre-line posts. The 2 side rests support its edges. Plug the XIAO in after the screws.
 3. Stick the GY-521 chip side up on foam tape between the camera pin blocks: Y arrow to the tail, X arrow to the left. Plug in J6.
 4. Clip the antenna onto the XIAO U.FL socket and stick the antenna flat on the rear tab.
-5. Press each motor into its ring so the wires exit through the slit and run in the groove under the arm. Plug into J1-J4 following the table in `WIRING.md`.
-6. Set the ESP32-CAM pins into the pin blocks, lens to the nose. Plug in its power lead and the boost.
+5. Press each motor into its ring so the wires run in the groove under the arm. Front motor leads come up through the plate opening under the gyro, then back under the driver board to the side plugs. Rear motor leads come up through the opening under the driver board. Plug into J1-J4 following the table in `WIRING.md`.
+6. Set the ESP32-CAM pins into the pin blocks, lens to the nose. Its 5 V lead comes up just behind the board and runs forward on top beside the pin row. Plug in its power lead and the boost. The BT2.0 pigtail drops off the back of the plate to the battery.
 7. Slide a battery into the cradle from the rear with a thin foam strip on top, lead facing back. Push a 25 mm piece of 1.75 mm filament through the two rear holes to lock it.
 8. Fit the cover: lift its rear, slide the 2 nose tabs under the front edge of the ESP32-CAM board with the camera through the window, lower the rear. Push a 6 mm piece of 1.75 mm filament through each side hole into the frame ear. To remove, pull both pins and tilt it off.
 9. Push a straightened paperclip into the 1.1 mm hole in each cradle leg (9 mm deep) to stiffen the legs.

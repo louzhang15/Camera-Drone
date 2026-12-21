@@ -10,7 +10,7 @@ CAD: `cad/EMBER-Mini.solidcraft`. Every bought part is modelled as a dummy body 
 | 01 Frame | 88 x 90 x 14 | plate on bed | none (2.2 mm wire-groove bridges) | 13.4 cm3 |
 | 02 Battery cradle | 53 x 66 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.1 cm3 |
 | 03 Prop guard x4 | 69 x 69 x 27 | base on bed | none (11.6 mm bridges between posts) | 2.2 cm3 each |
-| 04 Cover | 44 x 71 x 18.5 | roof on bed | none (bridges 10 mm or less) | 4.2 cm3 |
+| 04 Cover | 44 x 71 x 18.5 | roof on bed | none (bridges 10 mm or less) | 4.1 cm3 |
 
 Overhangs were measured from the exported STLs: every face steeper than 45 degrees that is not on the bed is a short bridge. The guards were redesigned in this pass: the old ones needed tree supports.
 
@@ -28,6 +28,8 @@ SolidCraft interference check on all bodies: **0 collisions** apart from the exp
 | Cover nose tab under camera board | 0.4 mm (intended) |
 | Cover to camera module top | 0.5 mm |
 | Screw heads to any part | 1 mm or more |
+| Motor plugs to cover side openings | 0.5 mm or more (plug in with the cover on) |
+| USB-C plug (20 mm long) in cover slot | fits; touches the rear guards, so remove guards to flash |
 | Guard to neighbour guard | 11.1 mm |
 | Guard collar to motor ring | 0.15 mm a side (sliding fit, set by the coupon) |
 | Battery to cradle | 0.3 mm a side, 0.4 mm on top for a foam strip |
@@ -68,7 +70,7 @@ PETG is about 40-50 MPa along the layers, so the crash safety factor rose from a
 | Part | g |
 |---|---:|
 | Frame + cradle printed (4 walls, 25 % infill) | about 20 |
-| Cover | 5.3 |
+| Cover | 5.2 |
 | 4 motors + props | 21.6 |
 | Battery 450 mAh | 12.7 |
 | ESP32-CAM + camera | 10 |
