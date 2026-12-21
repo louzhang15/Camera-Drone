@@ -28,6 +28,7 @@ SolidCraft interference check on all bodies: **0 collisions** apart from the exp
 | Cover nose tab under camera board | 0.4 mm (intended) |
 | Cover to camera module top | 0.5 mm |
 | Screw heads to any part | 1 mm or more |
+| Cover snap ear to motor plug J3 | 0.6 mm |
 | Motor plugs to cover side openings | 0.5 mm or more (plug in with the cover on) |
 | USB-C plug (20 mm long) in cover slot | fits; touches the rear guards, so remove guards to flash |
 | Guard to neighbour guard | 11.1 mm |
@@ -44,6 +45,7 @@ PETG on the A1 usually prints holes 0.1 to 0.2 mm small. Print the fit coupon fi
 | Guard collar on motor ring (12 mm ring) | 12.3 | 12.1 / 12.3 / 12.5 |
 | ESP32-CAM pin holes (0.64 mm pins) | 1.0 | 0.9 / 1.0 / 1.1 |
 | Battery pin hole (1.75 mm filament) | 1.9 | |
+| Cover snap: bump r0.9 into socket d1.66, 1 mm lead-in chamfer on the ear, side wall flexes 0.6 mm | 1.8 / 1.66 | tune the bump by 0.1 mm after a test print |
 | M2 screw pilot in frame | 1.7 | self-tapping |
 | M2 clearance in cradle | 2.3 | 2 mm boss under the flange, so an M2 x 6 screw ends flush with the plate top |
 

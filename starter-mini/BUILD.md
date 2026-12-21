@@ -45,7 +45,7 @@ Follow `software/README.md`: ESP-Drone on the XIAO, EmberCam on the ESP32-CAM, c
 5. Press each motor into its ring so the wires run in the groove under the arm. Front motor leads come up through the plate opening under the gyro, then back under the driver board to the side plugs. Rear motor leads come up through the opening under the driver board. Plug into J1-J4 following the table in `WIRING.md`.
 6. Set the ESP32-CAM pins into the pin blocks, lens to the nose. Its 5 V lead comes up just behind the board and runs forward on top beside the pin row. Plug in its power lead and the boost. The BT2.0 pigtail drops off the back of the plate to the battery.
 7. Slide a battery into the cradle from the rear with a thin foam strip on top, lead facing back. Push a 25 mm piece of 1.75 mm filament through the two rear holes to lock it.
-8. Fit the cover: lift its rear, slide the 2 nose tabs under the front edge of the ESP32-CAM board with the camera through the window, lower the rear. Push a 6 mm piece of 1.75 mm filament through each side hole into the frame ear. To remove, pull both pins and tilt it off.
+8. Fit the cover: hook the 2 nose tabs under the front edge of the ESP32-CAM board with the camera through the window, then press the back down until both sides click. To remove, put a finger in each side opening, lift the back until the snap bumps pop out, and slide the cover forward off the camera.
 9. Push a straightened paperclip into the 1.1 mm hole in each cradle leg (9 mm deep) to stiffen the legs.
 
 ## 6. Before the first battery
