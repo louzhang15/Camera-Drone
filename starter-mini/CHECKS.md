@@ -8,7 +8,7 @@ CAD: `cad/EMBER-Mini.solidcraft`. Every bought part is modelled as a dummy body 
 |---|---|---|---|---:|
 | 00 Fit coupon | 76 x 30 x 8 | flat | none | 5.9 cm3 |
 | 01 Frame | 88 x 90 x 14 | plate on bed | none (2.2 mm wire-groove bridges) | 13.5 cm3 |
-| 02 Battery cradle | 53 x 68 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.2 cm3 |
+| 02 Battery cradle | 53 x 68 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.0 cm3 |
 | 03 Prop guard x4 | 69 x 69 x 27 | base on bed | none (11.6 mm bridges between posts) | 2.2 cm3 each |
 | 04 Cover | 44 x 71 x 18.5 | roof on bed | none (bridges 10 mm or less) | 4.1 cm3 |
 
@@ -33,7 +33,10 @@ SolidCraft interference check on all bodies: **0 collisions** apart from the exp
 | USB-C plug (20 mm long) in cover slot | fits; touches the rear guards, so remove guards to flash |
 | Guard to neighbour guard | 11.1 mm |
 | Guard collar to motor ring | 0.15 mm a side (sliding fit, set by the coupon) |
-| Battery to cradle | 0.3 mm a side, 0.4 mm on top for a foam strip |
+| Battery to cradle | Lava II 480 (15.5 mm): 0.3 mm a side, 1.9 mm on top for a 2 mm foam strip. Older 15 mm packs: 0.55 mm a side |
+| MiniBoost to cradle wall | 0.2 mm (taped to the plate underside) |
+| MiniBoost to cover | 2.5 mm |
+| BT2.0 plug to cradle | 2.1 mm |
 
 ## Tolerance fit
 
@@ -45,6 +48,7 @@ PETG on the A1 usually prints holes 0.1 to 0.2 mm small. Print the fit coupon fi
 | Guard collar on motor ring (12 mm ring) | 12.3 | 12.1 / 12.3 / 12.5 |
 | ESP32-CAM pin holes (0.64 mm pins) | 1.0 | 0.9 / 1.0 / 1.1 |
 | Battery pin hole (1.75 mm filament) | 1.9 | 1.6 x 2 mm lug behind each hole leaves 2.55 mm of plastic (was 0.55) |
+| Battery pocket width | 16.1 | for a 15.5 mm pack; side walls now 1.35 mm, 3 lines of a 0.4 mm nozzle |
 | Cover snap: bump r0.9 into socket d1.66, 1 mm lead-in chamfer on the ear, side wall flexes 0.6 mm | 1.8 / 1.66 | tune the bump by 0.1 mm after a test print |
 | M2 screw pilot in frame | 1.7 | self-tapping |
 | Driver board screw posts | d5.0 (was d4.2) | 1.65 mm wall around the 1.7 mm pilot |
@@ -71,6 +75,17 @@ PETG is about 40-50 MPa along the layers, so the crash safety factor rose from a
 - Arm crash safety factor stays about 4. Weights barely change (about 84 g, 93 g with guards).
 - Still unproven until printed and flown: snap and motor fit tightness, real weight, hover thrust (T/W 1.4 to 1.9).
 
+## Fast parts list rebuild (21 Dec)
+
+Changed: cradle pocket 15.6 to 16.1 mm for the Lava II 480 pack, MiniBoost body in place of the MT3608, BT2.0 plug on the power lead. Rechecked in SolidCraft for PETG on the A1:
+
+- Interference on all 52 bodies: no new contacts. The only overlaps are the prop hubs inside their prop discs, the XIAO USB plug, and 0.005 mm3 where the cover's snap bumps press into the frame sockets (the intended snap preload).
+- New gaps: battery 0.3 mm a side, MiniBoost 0.2 mm to the cradle and 2.5 mm to the cover, BT2.0 plug 2.1 mm to the cradle.
+- Cradle STL: floor bridge 16 mm, window bridges unchanged, no supports. Volume 6.0 cm3, about 7.6 g solid.
+- Cradle side walls 1.35 mm. The cradle only carries the 12.6 g pack, so this is fine for PETG.
+- Electrical: MiniBoost 1 A limit against a 0.55 A peak draw; Lava II 95C against a 10 A peak.
+- Weight about 83 g, 92 g with guards. Crash stress drops slightly with the lighter boost, so the safety factor stays about 4.
+
 ## Known limits, not changed
 
 - The front guards' inner posts sit 15 to 25 degrees off the camera axis and show at the edges of the image. Tracking still works; take the front guards off for clean video.
@@ -83,13 +98,13 @@ PETG is about 40-50 MPa along the layers, so the crash safety factor rose from a
 | Frame + cradle printed (4 walls, 25 % infill) | about 20 |
 | Cover | 5.2 |
 | 4 motors + props | 21.6 |
-| Battery 450 mAh | 12.7 |
+| Battery Lava II 480 mAh | 12.6 |
 | ESP32-CAM + camera | 10 |
 | XIAO, gyro, driver board, plugs, wires, antenna | about 13 |
-| Boost | 2 |
-| **Without guards** | **about 84** |
+| Boost (MiniBoost) | 1 |
+| **Without guards** | **about 83** |
 | 4 guards | about 9 |
-| **With guards** | **about 93** |
+| **With guards** | **about 92** |
 
 8520 motors on 65 mm props make roughly 30-40 g each on 1S (not measured). Thrust to weight is about 1.4-1.9 without guards and 1.3-1.7 with them. Enough to hover, not for fast flying. **First hover without guards or cover** (saves about 14 g).
 
