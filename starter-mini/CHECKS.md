@@ -7,8 +7,8 @@ CAD: `cad/EMBER-Mini.solidcraft`. Every bought part is modelled as a dummy body 
 | Part | Size (mm) | Orientation | Supports | Solid volume |
 |---|---|---|---|---:|
 | 00 Fit coupon | 76 x 30 x 8 | flat | none | 5.9 cm3 |
-| 01 Frame | 88 x 90 x 14 | plate on bed | none (2.2 mm wire-groove bridges) | 13.4 cm3 |
-| 02 Battery cradle | 53 x 66 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.1 cm3 |
+| 01 Frame | 88 x 90 x 14 | plate on bed | none (2.2 mm wire-groove bridges) | 13.5 cm3 |
+| 02 Battery cradle | 53 x 68 x 12.5 | flange on bed | none (16 mm floor bridge, 8 mm window bridges) | 6.2 cm3 |
 | 03 Prop guard x4 | 69 x 69 x 27 | base on bed | none (11.6 mm bridges between posts) | 2.2 cm3 each |
 | 04 Cover | 44 x 71 x 18.5 | roof on bed | none (bridges 10 mm or less) | 4.1 cm3 |
 
@@ -26,7 +26,7 @@ SolidCraft interference check on all bodies: **0 collisions** apart from the exp
 | Prop to frame | 9 mm |
 | Prop to cover roof | 2.0 mm |
 | Cover nose tab under camera board | 0.4 mm (intended) |
-| Cover to camera module top | 0.5 mm |
+| Cover to camera module top | 0.3 mm (roof skin over the window now 0.7 mm, was 0.5) |
 | Screw heads to any part | 1 mm or more |
 | Cover snap ear to motor plug J3 | 0.6 mm |
 | Motor plugs to cover side openings | 0.5 mm or more (plug in with the cover on) |
@@ -44,9 +44,10 @@ PETG on the A1 usually prints holes 0.1 to 0.2 mm small. Print the fit coupon fi
 | 8520 motor ring bore (8.5 mm motor) | 8.6 | 8.4 / 8.5 / 8.6 / 8.7 |
 | Guard collar on motor ring (12 mm ring) | 12.3 | 12.1 / 12.3 / 12.5 |
 | ESP32-CAM pin holes (0.64 mm pins) | 1.0 | 0.9 / 1.0 / 1.1 |
-| Battery pin hole (1.75 mm filament) | 1.9 | |
+| Battery pin hole (1.75 mm filament) | 1.9 | 1.6 x 2 mm lug behind each hole leaves 2.55 mm of plastic (was 0.55) |
 | Cover snap: bump r0.9 into socket d1.66, 1 mm lead-in chamfer on the ear, side wall flexes 0.6 mm | 1.8 / 1.66 | tune the bump by 0.1 mm after a test print |
 | M2 screw pilot in frame | 1.7 | self-tapping |
+| Driver board screw posts | d5.0 (was d4.2) | 1.65 mm wall around the 1.7 mm pilot |
 | M2 clearance in cradle | 2.3 | 2 mm boss under the flange, so an M2 x 6 screw ends flush with the plate top |
 
 ## Structural
@@ -61,6 +62,14 @@ Crash case: the drone (about 85 g) lands on one motor at 20 g, so 16.7 N acts at
 | Old design, plate edge | 6 mm | 19 MPa | 0.4 MPa |
 
 PETG is about 40-50 MPa along the layers, so the crash safety factor rose from about 2 to about 4. Arm tip bend in that crash fell from 0.5 to 0.3 mm.
+
+## Final audit (21 Dec)
+
+- 0 collisions across all bodies, apart from the expected prop hub and XIAO USB pairs.
+- Every part prints without supports. The largest part, the frame at 88 x 90 mm, fits the A1 bed.
+- Modelled prop pitch matches the M1 to M4 spin table in WIRING.md.
+- Arm crash safety factor stays about 4. Weights barely change (about 84 g, 93 g with guards).
+- Still unproven until printed and flown: snap and motor fit tightness, real weight, hover thrust (T/W 1.4 to 1.9).
 
 ## Known limits, not changed
 
