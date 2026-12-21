@@ -46,7 +46,7 @@ The iPhone page, the tracking code and the PETG skills all carry over. The ESP32
 
 ## Styled version, Variant A (20 Dec)
 
-- New light grey cover (5.3 g) over the electronics, held by 2 nose tabs and 2 filament pins. See `cad/EMBER-Mini-cover.png`.
+- New light grey cover (5.2 g) over the electronics, held by 2 nose tabs and 2 snap bumps; no tools to remove. Motor plugs and USB-C reach it with the cover on. See `cad/EMBER-Mini-cover.png`.
 - Driver board now screws down with 2 centre-line screws; the 4 corner posts became 2 side rests.
 - Cradle legs take a paperclip wire for strength.
 - Weight now about 84 g without guards, 93 g with them.
