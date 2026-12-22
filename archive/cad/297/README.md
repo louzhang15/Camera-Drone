@@ -2,7 +2,7 @@
 
 # EMBER 297 • Montréal prototype C
 
-[Open the SolidCraft model](EMBER-297C.solidcraft) · [Frame quote file](Hull-B.step) · [Camera carrier](../EMBER.stl) · [Sensor firmware](../../README.md)
+[Open the SolidCraft model](EMBER-297C.solidcraft) · [Frame quote file](Hull-B.step) · [Camera carrier](../EMBER.stl) · [Sensor firmware](../../../README.md)
 
 ![Forward view](EMBER-297C.png)
 
@@ -67,7 +67,7 @@ PW-Link and Android are optional alternatives. Neither is needed for the iPhone 
 
 Use [ArduCopter's exact board target](https://ardupilot.org/copter/docs/common-speedybeef4-v3.html) and independent ELRS control on UART2. Reserve UART3 for PW-Link MAVLink2, following the module guide. Confirm UART mapping and signal voltage on the specific revision. Android QGroundControl is the proposed phone ground station. [Virtual sticks](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/setup_view/joystick.html) require a reliable link. Keep an independent physical pilot control and test [RC takeover](https://ardupilot.org/dev/docs/mavlink-rcinput.html), link loss, low battery and disarm with props removed. No phone flight software has been configured or flight tested. No GPS, position hold or autonomous rescue assumed.
 
-The camera hotspot and PW-Link can both default to 192.168.4.1. Use the phone on the telemetry network and the laptop on Ember-Bench. Test 2.4 GHz coexistence with ELRS before use. The laptop performs RGB recognition. The ESP32 learns a static thermal pattern only. Neither identifies people reliably in smoke. Use the [bench instructions](../../README.md) for USB tests.
+The camera hotspot and PW-Link can both default to 192.168.4.1. Use the phone on the telemetry network and the laptop on Ember-Bench. Test 2.4 GHz coexistence with ELRS before use. The laptop performs RGB recognition. The ESP32 learns a static thermal pattern only. Neither identifies people reliably in smoke. Use the [bench instructions](../../../README.md) for USB tests.
 
 ## Verification and release limits
 
