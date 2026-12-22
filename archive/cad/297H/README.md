@@ -35,7 +35,7 @@ Removing 08H also removes the thermal sensor, four spacers, four board fasteners
 1. Remove props and disconnect the battery and USB before either change. Support the aircraft and the thermal plate.
 2. Grip the plug housing, never the wires. Unplug toward the centre, clear the lead and fit an insulating cap. Secure the capped end behind the top of the colour plate with a removable strap through the rear window and over the top edge. Confirm it cannot move into the propellers. The model reserves 8 × 5.5 × 8 mm there. Measure your cap and strain relief.
 3. Remove only the two low screws and rear nuts on the thermal side. Slide 08H forward along the viewing direction. Leave the four board screws, colour plate and common bracket alone. Store both loose hardware sets off the drone.
-4. Reverse the steps for dual mode. Seat the plug last, then recheck wires, fastening, balance and optics. The [existing firmware](../../Ember/Ember.ino) probes the thermal sensor at startup. Restart on USB after each change. In colour mode an unavailable thermal feed is expected. In dual mode confirm both feeds update in [the bench page](../../README.md). No hot swapping.
+4. Reverse the steps for dual mode. Seat the plug last, then recheck wires, fastening, balance and optics. The [existing firmware](../../../software/Ember/Ember.ino) probes the thermal sensor at startup. Restart on USB after each change. In colour mode an unavailable thermal feed is expected. In dual mode confirm both feeds update in [the bench page](../../../README.md). No hot swapping.
 
 ## Verification and limits
 

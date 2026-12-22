@@ -18,7 +18,7 @@ The [stock V4 feature manifest](https://firmware.ardupilot.org/Copter/stable/spe
 
 ## Loss of control link
 
-In [isolated simulation](../../tests/sitl-report.md), two early Loiter trials descended rapidly. With explicit settings both Guided and Loiter returned and disarmed after loss of ground-station heartbeat. This tests a generic quad. Treat [ground station loss](https://ardupilot.org/copter/docs/gcs-failsafe.html) and [RC loss](https://ardupilot.org/copter/docs/radio-failsafe.html) separately. The bench Wi-Fi page sends no MAVLink heartbeats. Do not copy the simulation override timeout to flight hardware.
+In [isolated simulation](../../../software/tests/sitl-report.md), two early Loiter trials descended rapidly. With explicit settings both Guided and Loiter returned and disarmed after loss of ground-station heartbeat. This tests a generic quad. Treat [ground station loss](https://ardupilot.org/copter/docs/gcs-failsafe.html) and [RC loss](https://ardupilot.org/copter/docs/radio-failsafe.html) separately. The bench Wi-Fi page sends no MAVLink heartbeats. Do not copy the simulation override timeout to flight hardware.
 
 ## Boundaries
 

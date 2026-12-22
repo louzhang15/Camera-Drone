@@ -8,7 +8,7 @@
 
 **[Start with the A1 fit test](Print-test.md)** · [Open the gauge in Bambu Studio](Bambu/00-Fit-gauge.3mf) · [Slicer results](Slice-results.csv)
 
-The [simulator report](../../tests/sitl-report.md) covers generic autopilot behaviour. Use an independent radio for any eventual flight. The phone page is a bench instrument.
+The [simulator report](../../../software/tests/sitl-report.md) covers generic autopilot behaviour. Use an independent radio for any eventual flight. The phone page is a bench instrument.
 
 ## Shopping list for Montréal
 

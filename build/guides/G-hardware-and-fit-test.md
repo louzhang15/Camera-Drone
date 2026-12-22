@@ -1,6 +1,6 @@
 # A1 print and fit test • EMBER 297G
 
-**Start with [00-Fit-gauge.3mf](Bambu/00-Fit-gauge.3mf).** It is a static measuring aid. Keep motors disconnected and propellers removed. No physical print has been run. The project files contain geometry and editable settings, with no embedded G-code or print command.
+**Start with [00-Fit-gauge.3mf](../../archive/cad/297G/Bambu/00-Fit-gauge.3mf).** It is a static measuring aid. Keep motors disconnected and propellers removed. No physical print has been run. The project files contain geometry and editable settings, with no embedded G-code or print command.
 
 ## Bambu Studio settings used
 
@@ -8,21 +8,21 @@ Bambu Studio 02.09.01.70 on Windows reopened and sliced each project separately.
 
 | Project | Copies | Layers each | PETG each | Time each |
 |---|---:|---:|---:|---:|
-| [00 Fit gauge](Bambu/00-Fit-gauge.3mf) | 1 for testing | 20 | 17.88 g | 54 min |
-| [01 Battery tray](Bambu/01-Battery.3mf) | 1 | 195 | 35.25 g | 1 h 50 min |
-| [02 Electronics cover](Bambu/02-Cover.3mf) | 1 | 130 | 29.00 g | 1 h 31 min |
-| [03 Camera bracket](Bambu/03-Bracket.3mf) | 1 | 105 | 7.10 g | 38 min |
-| [04 Camera plate](Bambu/04-Camera.3mf) | 1 | 7 | 2.29 g | 15 min |
-| [05 Guard ring](Bambu/05-Ring.3mf) | 4 | 70 | 22.88 g | 59 min |
-| [06 GPS deck](Bambu/06-GPS.3mf) | 1 | 35 | 5.21 g | 24 min |
-| [07 GPS bezel](Bambu/07-Bezel.3mf) | 1 | 58 | 2.56 g | 22 min |
+| [00 Fit gauge](../../archive/cad/297G/Bambu/00-Fit-gauge.3mf) | 1 for testing | 20 | 17.88 g | 54 min |
+| [01 Battery tray](../../archive/cad/297G/Bambu/01-Battery.3mf) | 1 | 195 | 35.25 g | 1 h 50 min |
+| [02 Electronics cover](../../archive/cad/297G/Bambu/02-Cover.3mf) | 1 | 130 | 29.00 g | 1 h 31 min |
+| [03 Camera bracket](../../archive/cad/297G/Bambu/03-Bracket.3mf) | 1 | 105 | 7.10 g | 38 min |
+| [04 Camera plate](../../archive/cad/297G/Bambu/04-Camera.3mf) | 1 | 7 | 2.29 g | 15 min |
+| [05 Guard ring](../../archive/cad/297G/Bambu/05-Ring.3mf) | 4 | 70 | 22.88 g | 59 min |
+| [06 GPS deck](../../archive/cad/297G/Bambu/06-GPS.3mf) | 1 | 35 | 5.21 g | 24 min |
+| [07 GPS bezel](../../archive/cad/297G/Bambu/07-Bezel.3mf) | 1 | 58 | 2.56 g | 22 min |
 
 The ten aircraft prints total **172.93 g and 8 h 56 min**. With one gauge, plan on **190.81 g and 9 h 50 min** before retries. These are slicer estimates, including per-job overhead. The fully solid CAD volume estimate is 200 g for the aircraft prints alone. Weigh installed parts rather than using either estimate as a measured mass.
 
 ## Test sequence
 
-1. Allow the gauge to cool flat. With the clipped corner at lower left, check 110 × 48 × 4 mm, then the 56 and 30.5 mm centre distances along the upper edge. For equal diameter holes measure outside span minus the measured diameter. Print a second gauge rotated 90° to compare Y axis scaling. Record actuals in [Fit-record.csv](Fit-record.csv). A fit on one axis does not certify the other.
-2. Compare the two motor patterns using a dimensioned drawing or unpowered motor sample. Follow [Checks.md](Checks.md). Verify actual fit of M2 and M3 fasteners without forcing, tapping or pulling holes into alignment. Evaluate diameter error separately from pitch. Do not apply a global scale or a guessed shrink factor.
+1. Allow the gauge to cool flat. With the clipped corner at lower left, check 110 × 48 × 4 mm, then the 56 and 30.5 mm centre distances along the upper edge. For equal diameter holes measure outside span minus the measured diameter. Print a second gauge rotated 90° to compare Y axis scaling. Record actuals in [Fit-record.csv](../../archive/cad/297G/Fit-record.csv). A fit on one axis does not certify the other.
+2. Compare the two motor patterns using a dimensioned drawing or unpowered motor sample. Follow [Checks.md](../../archive/cad/297G/Checks.md). Verify actual fit of M2 and M3 fasteners without forcing, tapping or pulling holes into alignment. Evaluate diameter error separately from pitch. Do not apply a global scale or a guessed shrink factor.
 3. Print one bracket and carrier. The horizontal bracket bores now have relieved roofs to reduce unsupported spans. Check that M2 screws insert freely, the faces meet flush, and the PCB underside is clear. A head above Ø4.5 mm or a large front washer can foul the stencil. Check both lenses and plugs with real boards attached.
 4. Print one guard. Measure the opening in several directions and check flatness on a flat reference surface. Dry-fit with a frame sample or hole template. Recheck roundness after fastening. Do not print the other three until this passes. Increasing infill does not establish impact strength.
 5. Inspect the battery wall slots for sag or fused strands. The EC5 wall was widened from 40 to 44 mm, with two 4 × 6 mm passages. The inside slot edges now leave 2 mm beside the 24 mm connector envelope. Start with a slim nonconductive strap at most 4 mm wide and 1 mm thick. Confirm actual threading, insulation clearance and hand access. Aft regulator tie tails stay above the carbon and away from the pack lead exit. The GPS strap slots moved outward, leaving 2.25 mm between slot and side wall. Keep the antenna face clear.
@@ -49,6 +49,6 @@ Revision G contains 121 closed bodies in the main layout. Both motor-pattern var
 
 Each of the eight editable 3MF files was reopened in Bambu Studio and sliced with no plate warnings. All expected layers contained extrusion moves. Forty-two round openings across the eight designs were sampled on layer 3. The nearest toolpath centre lines were 0.199–0.210 mm outside their nominal bore radii. This is consistent with perimeter placement. It does not measure finished bore diameter, deposited line width, adhesion, shrinkage, stringing or actual tolerances.
 
-[Slice-results.csv](Slice-results.csv) contains project hashes and individual results. Run python verify.py to verify both STEP patterns and the STL archive. For a fresh slicer audit, place Bambu CLI result.json and plate_1.gcode from each resliced 3MF into a separate proof-<project stem> folder and run python check_slices.py with their parent folder as the argument. The checks use NumPy, SciPy, trimesh and Shapely.
+[Slice-results.csv](../../archive/cad/297G/Slice-results.csv) contains project hashes and individual results. Run python verify.py to verify both STEP patterns and the STL archive. For a fresh slicer audit, place Bambu CLI result.json and plate_1.gcode from each resliced 3MF into a separate proof-<project stem> folder and run python check_slices.py with their parent folder as the argument. The checks use NumPy, SciPy, trimesh and Shapely.
 
-Firmware compiled for XIAO ESP32S3 Sense. Browser preview, simulated thermal feed, stick release, dropout, synthetic learner and laptop sample-photo checks passed. No physical iPhone, sensor, aircraft or printer test was performed. The touch controls log bench inputs only. Use the [pre-order review](README.md) for the unresolved hardware and power checks.
+Firmware compiled for XIAO ESP32S3 Sense. Browser preview, simulated thermal feed, stick release, dropout, synthetic learner and laptop sample-photo checks passed. No physical iPhone, sensor, aircraft or printer test was performed. The touch controls log bench inputs only. Use the [pre-order review](../../archive/cad/297G/README.md) for the unresolved hardware and power checks.
