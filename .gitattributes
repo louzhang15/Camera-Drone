@@ -1,0 +1,4 @@
+# Files that run in WSL or Linux keep LF line endings on a Windows checkout.
+*.sh text eol=lf
+Makefile text eol=lf
+*.param text eol=lf

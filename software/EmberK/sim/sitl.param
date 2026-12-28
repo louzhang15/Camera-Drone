@@ -1,0 +1,7 @@
+# Simulator-only values, loaded after ember-k.param by sim/fly.py. Never load these on the drone.
+# No simulated GPS, to match the real aircraft
+SIM_GPS1_ENABLE,0
+# Simulated 4S pack, near full
+SIM_BATT_VOLTAGE,16.4
+# SITL's fake current sensor is 17 A per volt, not the ESC's 78.4
+BATT_AMP_PERVLT,17

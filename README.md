@@ -9,7 +9,7 @@
 | `starter-mini` | EMBER Mini, the cheap starter drone. Build this first |
 | `build` | Everything for Revision K in one place: order list, CAD, print files, guides |
 | `cad/297K` | Revision K source files |
-| `software` | Bench camera code (`Ember`), the phone page, laptop recognition and tests |
+| `software` | Bench camera code (`Ember`), the [Revision K iPhone link](software/EmberK/README.md) (`EmberK`), the phone page, laptop recognition and tests |
 | `archive` | Revisions 297 to 297J, the review zips and leftovers. Kept for reference |
 
 Start with a USB-powered tabletop camera. The prototype can show two views on a phone, learn a simple thermal pattern on the sensor board, and send color snapshots to a laptop for recognition.

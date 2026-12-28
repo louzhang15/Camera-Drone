@@ -1,0 +1,72 @@
+# EMBER Revision K, ArduCopter 4.7 on MicoAir743 V2. Manual flight only: no GPS, no missions.
+# Mission Planner: Config, Full Parameter List, Load from file, Write Params, then reboot the board.
+# Every name and value here was loaded into ArduCopter 4.7.3 SITL (sim/report.md). None ran on the real board.
+# Not in this file, set on the bench: AHRS_ORIENTATION, accelerometer and radio calibration.
+
+# Frame: quad X
+FRAME_CLASS,1
+FRAME_TYPE,1
+
+# No GPS and no compass. The board's own compass sits next to the battery leads.
+GPS1_TYPE,0
+COMPASS_ENABLE,0
+EK3_SRC1_POSXY,0
+EK3_SRC1_VELXY,0
+EK3_SRC1_VELZ,0
+EK3_SRC1_YAW,0
+
+# XIAO phone bridge on UART1 (TX1 to XIAO D7, RX1 to XIAO D6), MAVLink2 at 115200
+SERIAL1_PROTOCOL,2
+SERIAL1_BAUD,115
+# Stick overrides are accepted only from this system id. bridge.h sends as 255.
+MAV_GCS_SYSID,255
+# XIAO stops sending (crash, loose wire): its sticks expire after 0.5 s and the Pocket's apply
+RC_OVERRIDE_TIME,0.5
+
+# RadioMaster RP1 receiver on UART6, CRSF
+SERIAL6_PROTOCOL,23
+
+# Pocket switches. Channel 5 SA: arm (up) and disarm (down)
+RC5_OPTION,153
+# Channel 6 SB, 3 positions: Stabilize, AltHold, Land. All six slots are manual modes.
+FLTMODE_CH,6
+FLTMODE1,0
+FLTMODE2,0
+FLTMODE3,2
+FLTMODE4,2
+FLTMODE5,9
+FLTMODE6,9
+# Channel 7 SD: up = PHONE may fly, down = POCKET only (ArduPilot ignores the phone)
+RC7_OPTION,46
+# Channel 8 SC: fully up = motors stop at once
+RC8_OPTION,31
+
+# Lost signal. Phone and Pocket both silent for 1 s: Land
+FS_THR_ENABLE,3
+FS_THR_VALUE,975
+RC_FS_TIMEOUT,1
+# XIAO dead for 5 s while armed: Land. bridge.h sends the heartbeat this failsafe watches.
+# The Pocket can leave that Land with its mode switch.
+FS_GCS_ENABLE,5
+# 0 lets that failsafe act in Stabilize and AltHold. The default 16 ignores it in both.
+FS_OPTIONS,0
+
+# Battery, GNB 4S 1400 mAh. Current sensor on the ESC: 12.75 mV per amp
+BATT_MONITOR,4
+BATT_AMP_PERVLT,78.4
+BATT_CAPACITY,1400
+# Arming refused below 3.75 V per cell
+BATT_ARM_VOLT,15.0
+# 3.5 V per cell for 10 s: Land
+BATT_LOW_VOLT,14.0
+BATT_LOW_TIMER,10
+BATT_FS_LOW_ACT,1
+# 3.3 V per cell: Land
+BATT_CRT_VOLT,13.2
+BATT_FS_CRT_ACT,1
+
+# AM32 ESC on DShot600
+MOT_PWM_TYPE,6
+
+# Every arming check stays on
+ARMING_SKIPCHK,0

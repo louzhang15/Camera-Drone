@@ -1,4 +1,4 @@
-"""Run from repository root with Playwright and Edge installed."""
+"""Run from the software folder with Playwright and Edge installed."""
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
