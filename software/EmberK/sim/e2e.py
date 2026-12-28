@@ -280,12 +280,15 @@ def e_socket_drop(sim, ph):
     cmds = ph.commands_since(t0)
     held = ph.st.get("ctl") == "pocket" and sim.mode == LAND and sim.armed
     hint = ph.text("match")
-    sim.pocket[2] = 1500
+    sim.pocket[2] = 1500                   # the Pocket's throttle comes to the phone's, which nobody touches
+    time.sleep(1.5)
+    kept = ph.st.get("ctl") == "pocket" and "Move yours" in ph.text("match")
+    ph.thr = 0.52
     t3 = wait(lambda: ph.st.get("ctl") == "phone", 3)
-    check("Socket closed in flight: Land. The page reconnects as a new phone, sends no command, and needs a matched throttle",
-          t is not None and t2 is not None and cmds == [] and held and "Raise yours" in hint and t3 is not None,
+    check("Socket closed in flight: Land. The page reconnects as a new phone, sends no command, and needs a matched throttle that moves",
+          t is not None and t2 is not None and cmds == [] and held and "Raise yours" in hint and kept and t3 is not None,
           f"Land within {fmt(t)} of the close, reconnect after {fmt(t2)}, commands sent by itself {cmds}, hint {hint!r}, "
-          f"control {fmt(t3)} after matching")
+          f"matched but untouched for 1.5 s: {'Pocket keeps it' if kept else 'phone took it'}, control {fmt(t3)} after a small move")
 
 
 def e_kill(sim, ph):

@@ -51,7 +51,7 @@ The ESP32 hosts [the local page](software/dashboard.html). Rotate Safari to land
 arduino-cli core install esp32:esp32@3.3.12
 arduino-cli lib install "Adafruit BusIO@1.17.4" --no-deps
 arduino-cli lib install "Adafruit MLX90640@1.1.2" --no-deps
-$board = "esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=cdc"
+$board = "esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=default"   # on this board "default" is USB serial Enabled, "cdc" is Disabled
 arduino-cli compile --fqbn $board software/Ember
 arduino-cli board list
 # Replace COM7 with the actual board port

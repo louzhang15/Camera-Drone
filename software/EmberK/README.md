@@ -20,15 +20,15 @@ Tracking of people, animals and objects runs in Safari on the iPhone and only dr
 |---|---|
 | Pocket switch SD on PHONE, phone armed the drone | Phone flies |
 | SD flipped to POCKET | Pocket flies within 0.3 s. ArduPilot ignores the phone |
-| Phone signal lost for 0.5 s (locked, out of range, Safari closed) | Land mode. Pocket has the sticks if it is on |
+| Phone signal lost for 0.5 s (locked, held upright, out of range, Safari closed) | Land mode. Pocket has the sticks if it is on |
 | XIAO loses power or crashes | Pocket has the sticks after 0.5 s. After 5 s ArduPilot goes to Land (GCS failsafe). Moving SB to another position flies on |
 | Flight controller silent to the XIAO for 2.5 s while the phone flies | Land is sent blind for 2 s. Pocket has the sticks |
 | Phone and Pocket both lost | ArduPilot radio failsafe after 1 s more: Land, then disarm |
-| Battery below 14.0 V for 10 s, or below 13.2 V | Land. The sticks still steer |
+| Battery below 14.0 V for 10 s (13.2 V uses the same timer) | Land. The sticks still steer |
 | Pocket switch SC to stop | Motors stop at once, in the air too |
 | KILL held on the page for 0.6 s | Motors stop at once, in the air too. Sent even when the flight controller does not answer |
 
-ARM and KILL on the page act after a 0.6 s hold. A tap does nothing. Phone arming is refused unless the flight controller link is up, the phone throttle is at the bottom, the Pocket is switched on with its throttle at the bottom and SD is on PHONE. ArduPilot then runs its own arming checks, all enabled, and its reason for a refusal shows on the page.
+ARM and KILL on the page act after a 0.6 s hold. A tap does nothing, and a finger that slides off the button cancels it. With no link the page says NOT SENT and does not send the command later. Phone arming is refused unless the flight controller link is up, the phone throttle is at the bottom, the Pocket is switched on with its throttle at the bottom and SD is on PHONE. ArduPilot then runs its own arming checks, all enabled, and its reason for a refusal shows on the page.
 
 Arm with the Pocket's throttle at the bottom. Once the drone is in the air, move that stick to the middle and keep it there. The Pocket's sticks apply the moment it takes over, so a throttle left at the bottom drops the drone in Stabilize.
 
@@ -38,7 +38,7 @@ During Land the phone steers and the throttle channel stays with the Pocket. Lea
 
 The phone that lost its signal may steer again during the Land that followed, if its page stayed connected. In every other case a phone takes the sticks only with a matched throttle, and never with its throttle at the bottom. An open page that nobody touches takes nothing.
 
-To take the sticks from the Pocket in the air, set SD to PHONE and move the phone throttle to match. The page shows both numbers. The phone takes over when they are within 60 of each other, so the motors do not jump.
+To take the sticks from the Pocket in the air, set SD to PHONE and move the phone throttle to match. The page shows both numbers. The phone takes over when they are within 60 of each other and its throttle has moved in the last 2 s, so the motors do not jump and a phone nobody touches takes nothing.
 
 ## Files
 
@@ -56,23 +56,24 @@ To take the sticks from the Pocket in the air, set SD to PHONE and move the phon
 
 ### 1. Wire the XIAO (battery unplugged)
 
-| XIAO pad | Flight controller pad |
+| XIAO pad | Flight controller UART1 (4-pin plug or pads) |
 |---|---|
 | D6 (TX) | RX1 |
 | D7 (RX) | TX1 |
-| 5V | 5 V pad through a 1N5817 diode, stripe toward the XIAO |
+| 5V | 5V through a 1N5817 diode, stripe toward the XIAO |
 | GND | GND |
 
-The RP1 goes on TX6 and RX6 as in [cad/297K/README.md](../../cad/297K/README.md). The camera ribbon and the microSD card sit on the Sense board.
+The RP1 goes on UART6 as in [cad/297K/README.md](../../cad/297K/README.md), crossed: RP1 TX to RX6, RP1 RX to TX6. The camera ribbon and the microSD card sit on the Sense board.
 
 ### 2. Flight controller
 
-1. Flash ArduCopter 4.7 for `MicoAir743v2`. The [ArduPilot board page](https://ardupilot.org/copter/docs/common-MicoAir743v2.html) has the steps.
-2. In Mission Planner open Config, Full Parameter List, Load from file, pick `ember-k.param`, Write Params, reboot. Load it a second time if any name was reported missing, then reboot again.
-3. Set `AHRS_ORIENTATION` for how the board is turned. Tilt the frame and check the horizon moves the right way.
-4. Calibrate the accelerometer and the radio.
-5. Props off: run Motor Test. Motor A is front right, then B, C, D go clockwise seen from above. If the order is wrong with the stock ESC cable, set `FRAME_TYPE` 12 (Betaflight order) and test again. Reverse a wrong motor in the AM32 configurator.
-6. Compare the battery voltage in Mission Planner with a multimeter. Correct `BATT_VOLT_MULT` if they differ.
+1. Fit a FAT32 microSD card in the flight controller's own slot. ArduPilot logs to it and refuses to arm without one ("No SD card"). The parts list has no card for it yet.
+2. Flash ArduCopter 4.7 for `MicoAir743v2`. The [ArduPilot board page](https://ardupilot.org/copter/docs/common-MicoAir743v2.html) has the steps.
+3. In Mission Planner open Config, Full Parameter List, Load from file, pick `ember-k.param`, Write Params, reboot. Load it a second time if any name was reported missing, then reboot again. The file turns the board's Bluetooth off (`SERIAL8_PROTOCOL` -1), so connect by USB.
+4. Set `AHRS_ORIENTATION` for how the board is turned. Tilt the frame and check the horizon moves the right way.
+5. Calibrate the accelerometer and the radio.
+6. Props off: run Motor Test. Motor A is front right, then B, C, D go clockwise seen from above. The file sets `FRAME_TYPE` 12, the Betaflight motor order of the stock ESC cable with the battery leads aft. If the order is wrong, set `FRAME_TYPE` 1 and test again. If it is still wrong the ESC sits turned: swap `SERVO1_FUNCTION` to `SERVO4_FUNCTION` (33 to 36) until each letter spins its corner. Reverse a wrong motor in the AM32 configurator. A wrong order flips the drone at take-off.
+7. Compare the battery voltage in Mission Planner with a multimeter. Correct `BATT_VOLT_MULT` if they differ.
 
 ### 3. Pocket
 
@@ -83,7 +84,7 @@ The RP1 goes on TX6 and RX6 as in [cad/297K/README.md](../../cad/297K/README.md)
 | 7 | SD | High = PHONE may fly. Low = POCKET only |
 | 8 | SC | High = motors stop. Low = run |
 
-Fly with SD on POCKET unless the phone is meant to fly. Check SC reads low on power-up in the Radio Calibration screen.
+The model uses channel order AETR: roll, pitch, throttle and yaw on channels 1 to 4. Fly with SD on POCKET unless the phone is meant to fly. Check SC reads low on power-up in the Radio Calibration screen.
 
 Update ExpressLRS on the Pocket and the RP1 to the latest release first. Version 4.0.0 had a 2.4 GHz receiver bug that could corrupt channel data, and [one ArduPilot report](https://discuss.ardupilot.org/t/elrs-not-triggering-rc-failsafe-until-its-too-late/145602) describes disarms in flight on 4.0.x. Arm and motor stop sit on channels 5 and 8 here.
 
@@ -97,9 +98,10 @@ Update ExpressLRS on the Pocket and the RP1 to the latest release first. Version
    ```
 3. From the repository root, compile and upload (replace `COM5`):
    ```
-   arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=cdc software/EmberK
-   arduino-cli upload  --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=cdc -p COM5 software/EmberK
+   arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=default software/EmberK
+   arduino-cli upload  --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=default -p COM5 software/EmberK
    ```
+   On this board `CDCOnBoot=default` means Enabled and `cdc` means Disabled. In the Arduino IDE pick USB CDC On Boot "Enabled". Disabled sends the serial text to the flight controller wires, so the password never shows.
 4. Open the serial monitor at 115200. Every 5 s it prints the Wi-Fi password, made once per board at random.
 5. On the iPhone join `EMBER-K`, keep the connection when iOS says it has no internet, and open `http://192.168.4.1` in Safari. Turn mobile data off for the flight, so iOS does not move the page to cellular when Wi-Fi gets weak.
 
@@ -123,10 +125,11 @@ Do all of these on the bench with the props off and the battery in. Stop at the 
 8. Arm again and press the XIAO reset button. The Pocket has the sticks within 1 s. Then close Mission Planner, arm, leave the Pocket throttle at the bottom and unplug the XIAO's 5 V wire. The motors stop after about 5 s. Mission Planner also sends heartbeats as system 255, so with it connected this failsafe does not trigger.
 9. Arm again. SC stops the motors. Arm again. KILL on the page stops the motors.
 10. Disarmed: lock and unlock the iPhone 10 times. The page is back online within 3 s each time. If it stays offline, reload it, and note the iOS version.
+11. Disarmed: turn the iPhone's Wi-Fi off for 10 s and on again, 3 times. The page is back online within 5 s of rejoining `EMBER-K` each time. This checks that the XIAO frees the connection of a phone that left without closing it. If the page stays offline the third time, do not fly from the phone.
 
 ### 6. First flights
 
-Make the first hover and any tuning with the Pocket alone. For the first phone flight a second person holds the Pocket with a thumb on SD. Start in AltHold over grass.
+Make the first hover and any tuning with the Pocket alone. `ember-k.param` holds ArduPilot's starting values for 5 inch props. Read [Setting the aircraft up for tuning](https://ardupilot.org/copter/docs/setting-up-for-tuning.html) before the first hover. For the first phone flight a second person holds the Pocket with a thumb on SD. Start in AltHold over grass.
 
 ## Limits
 
@@ -140,7 +143,9 @@ Make the first hover and any tuning with the Pocket alone. For the first phone f
 - A XIAO that restarts in flight sends no Land. The Pocket has the sticks after 0.5 s. With the Pocket off, the radio failsafe lands.
 - At reset the XIAO prints boot text on the wire to RX1. ArduPilot discards it.
 - The video size changes only while disarmed.
-- One phone sees video at a time. A second phone can connect and can disarm or KILL. Its page does not say that the other phone is the pilot.
+- One phone sees video at a time. A second phone can connect and can disarm or KILL. Its page does not say that the other phone is the pilot. After a video break the stream goes to the phone that asked first, which can be the second phone: close its page to get the video back.
+- The XIAO serves 2 pages in total, one tab per phone. A third page stays offline until one of the two closes. Close old tabs of the page before flying.
+- The page works only when loaded from the XIAO at `http://192.168.4.1`. The XIAO closes control connections from pages of any other address.
 - The flight timer runs on the page. Reloading the page in flight restarts it at 0:00.
 - Skipped: thermal camera view, tuning from the page, a throttle cap for the phone.
 

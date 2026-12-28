@@ -11,7 +11,8 @@ Part 1 (demo, file://): portrait warning, two-finger sticks, hold-to-arm rules, 
 fake-detector tracking with tap-to-lock, and no flight command from tracking.
 Part 2 (mock XIAO over HTTP + WebSocket + MJPEG): layout at iPhone size, stick message format
 and rate, battery, attitude and mode readouts, ARM, mode and KILL buttons, the Pocket badge and
-throttle-match hint, toasts and warnings, the flight timer and alarm, a hidden page, a reconnect.
+throttle-match hint, toasts and warnings, the flight timer and alarm, a hidden or upright page, a
+reconnect, a finger that slides off a button, and commands tapped without a link.
 
 Browser only. No XIAO, no flight controller and no iPhone takes part.
 """
@@ -169,8 +170,8 @@ class DemoPage(Browser):
         self.assertFalse(p.locator("#warn").is_visible())
         self.assertEqual(text(p, "tV"), "16.4 V")
         shot(p, "emberk_demo.png")
-        p2, _ = self.open(viewport={"width": 390, "height": 844})
-        self.assertTrue(p2.locator("#rot").is_visible())
+        p.set_viewport_size({"width": 390, "height": 844})
+        self.assertTrue(p.locator("#rot").is_visible())
 
     def test_sticks_arm_and_kill(self):
         p, cdp = self.open()
@@ -573,6 +574,103 @@ class ServedPage(Browser):
         p.wait_for_function("!ember.Link.armed()", timeout=3000)
         self.assertEqual(commands(self.xiao.ws_msgs), ["K,1"])
 
+    def test_sliding_off_a_button_cancels_it(self):
+        # KILL sits beside the right stick and ARM beside the left one: a thumb that lands on a
+        # button and slides onto the stick must not stop or start the motors.
+        p, cdp = self.open(arm=1, ctl="phone", rc=-1)
+        x = self.xiao
+        for sel, pad in (("#kill", "#padR .base"), ("#arm", "#padL .base"), ("#disarm", "#padR .base"), ("#m0", "#view")):
+            if sel == "#arm":
+                x.state.update(arm=0, ctl="idle", rc=1)
+                p.wait_for_function("!ember.Link.armed()", timeout=3000)
+            touch(cdp, "touchStart", {7: center(p, sel)})
+            p.wait_for_timeout(100)
+            touch(cdp, "touchMove", {7: center(p, pad)})
+            p.wait_for_timeout(800)
+            touch(cdp, "touchEnd", {})
+            self.assertEqual(commands(x.ws_msgs), [], f"{sel} fired after the finger left it")
+        # and there is a gap between them and the pads
+        gap = lambda a, b: abs(p.locator(a).bounding_box()["x"] - sum(p.locator(b).bounding_box()[k] for k in ("x", "width")))
+        self.assertGreaterEqual(gap("#arm", "#padL"), 12)
+        self.assertGreaterEqual(gap("#padR", "#kill"), 12)
+        # a thumb that only rolls a few pixels still completes the hold
+        cx, cy = center(p, "#kill")
+        touch(cdp, "touchStart", {7: (cx, cy)})
+        touch(cdp, "touchMove", {7: (cx + 6, cy - 4)})
+        p.wait_for_timeout(800)
+        touch(cdp, "touchEnd", {})
+        self.assertEqual(commands(x.ws_msgs), ["K,1"])
+
+    def test_hold_does_not_survive_a_hidden_page(self):
+        p, cdp = self.open()
+        touch(cdp, "touchStart", {7: center(p, "#arm")})
+        p.wait_for_timeout(200)
+        p.evaluate("""() => { Object.defineProperty(document, 'hidden', {get: () => true, configurable: true});
+                              document.dispatchEvent(new Event('visibilitychange')); }""")
+        p.wait_for_timeout(900)
+        self.assertEqual(commands(self.xiao.ws_msgs), [])
+
+    def test_upright_phone_stops_sticks(self):
+        # Upright, the rotate notice covers KILL and LAND: the page goes silent and the XIAO lands.
+        p, _ = self.open()
+        x = self.xiao
+        set_throttle(p, 0.5)
+        p.set_viewport_size({"width": 390, "height": 844})
+        p.wait_for_timeout(300)
+        n = len(x.ws_msgs)
+        self.assertGreater(n, 0)
+        p.wait_for_timeout(1000)
+        self.assertEqual(len(x.ws_msgs), n, "an upright page kept sending sticks")
+        p.set_viewport_size(IPHONE["viewport"])
+        p.wait_for_timeout(700)
+        self.assertGreater(len(sticks_msgs(x.ws_msgs[n:])), 8, "sticks did not resume in landscape")
+
+    def test_stick_works_after_blur_with_the_thumb_down(self):
+        p, cdp = self.open()
+        rx, ry = center(p, "#padR .base")
+        r = p.locator("#padR .base").bounding_box()["width"] / 2
+        touch(cdp, "touchStart", {1: (rx, ry)})
+        touch(cdp, "touchMove", {1: (rx + 0.5 * r, ry)})
+        self.assertAlmostEqual(p.evaluate("ember.right.x"), 0.5, delta=0.05)
+        p.evaluate("window.dispatchEvent(new Event('blur'))")
+        self.assertEqual(p.evaluate("ember.right.x"), 0)
+        touch(cdp, "touchMove", {1: (rx + 0.6 * r, ry)})          # taken again, centred where the thumb is
+        self.assertAlmostEqual(p.evaluate("ember.right.x"), 0, delta=0.05)
+        touch(cdp, "touchMove", {1: (rx + 1.0 * r, ry)})
+        self.assertAlmostEqual(p.evaluate("ember.right.x"), 0.4, delta=0.05)
+        touch(cdp, "touchEnd", {})
+        self.assertEqual(p.evaluate("ember.right.x"), 0)
+
+    def test_commands_without_a_link(self):
+        # A KILL that never left the phone must not read "KILL sent", and nothing is sent late.
+        p, cdp = self.open(arm=1, ctl="phone", rc=-1, mode=2)
+        x = self.xiao
+        p.evaluate("() => { window.RealWS = WebSocket; window.WebSocket = class { constructor() { this.readyState = 3; setTimeout(() => this.onclose && this.onclose(), 20); } close() {} }; }")
+        x.drop()
+        p.wait_for_function("document.getElementById('tLink').textContent === 'offline'", timeout=4000)
+        self.assertEqual(text(p, "armLbl"), "ARMED?")
+        press(cdp, p, "#kill", 800)
+        self.assertIn("NOT SENT", text(p, "toast"))
+        self.assertNotIn("KILL sent", text(p, "toast"))
+        press(cdp, p, "#m9")
+        p.evaluate("() => { window.WebSocket = window.RealWS; }")
+        p.wait_for_function("ember.Link.armed()", timeout=5000)
+        p.wait_for_timeout(500)
+        self.assertEqual(commands(x.ws_msgs), [])
+        self.assertEqual(text(p, "armLbl"), "ARMED")
+
+    def test_stuck_handshake_is_retried(self):
+        # The first connection never answers. The page gives up after 3 s and connects again.
+        p, _ = self.open(init="""(() => { const Real = WebSocket; let n = 0;
+            window.WebSocket = function (u) { window.tries = ++n; return n > 1 ? new Real(u) : { readyState: 0, close() {} }; }; })()""")
+        self.assertEqual((p.evaluate("tries"), self.xiao.ws_conns), (2, 1))   # open() returns once a status has arrived
+
+    def test_low_battery_banner(self):
+        p, _ = self.open(arm=1, ctl="phone", rc=-1, v=14.2)
+        self.assertFalse(p.locator("#warn").is_visible())
+        self.xiao.state["v"] = 13.9
+        wait_text(p, "warn", "BATTERY LOW")
+
     def test_pocket_badge_and_throttle_hint(self):
         p, _ = self.open(arm=1, ctl="pocket", sw=1, mode=0, thr=1500)
         x = self.xiao
@@ -585,9 +683,9 @@ class ServedPage(Browser):
         set_throttle(p, 0.9)
         match("Throttle: phone 1897, Pocket 1500. Lower yours to take over")
         set_throttle(p, 0.5)
-        match("Throttle matched: phone 1485, Pocket 1500")
+        match("Throttle matched: phone 1485, Pocket 1500. Move yours a little to take over")
         x.state["thr"] = 1545                             # 60 apart still matches, 61 does not
-        match("Throttle matched: phone 1485, Pocket 1545")
+        match("Throttle matched: phone 1485, Pocket 1545. Move yours a little to take over")
         x.state["thr"] = 1546
         match("Throttle: phone 1485, Pocket 1546. Raise yours to take over")
         shot(p, "emberk_pocket.png")

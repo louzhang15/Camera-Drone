@@ -10,7 +10,9 @@
 //      (XIAO D6 -> RX1, XIAO D7 <- TX1, 115200 baud) and telemetry comes back for the page.
 //
 // Board: "XIAO_ESP32S3", PSRAM "OPI PSRAM", USB CDC On Boot "Enabled". Arduino-ESP32 core 3.x.
-//   arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=cdc software/EmberK
+//   arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=default software/EmberK
+// On this board the option value "default" is Enabled and "cdc" is Disabled. With it Disabled,
+// Serial is the UART on D6/D7 (the flight controller wires) and the password never shows on USB.
 // Library: "MAVLink" by Oleg Kalachev, 2.0.36.
 //
 // Manual flight only. Tracking runs on the iPhone and never sends commands.
@@ -72,6 +74,7 @@ static httpd_handle_t web_httpd = nullptr, stream_httpd = nullptr, ws_httpd = nu
 static volatile bool sd_ok = false, cam_ok = false;
 static volatile framesize_t cur_frame = FRAMESIZE_QVGA;
 static String ap_pass;
+static String ws_origin;  // "http://192.168.4.1": the only page address /ws accepts
 
 // ---------------------------------------------------------------- camera -----------
 
@@ -289,7 +292,16 @@ static esp_err_t ws_send_text(httpd_req_t *req, const char *s, size_t len) {
 }
 
 static esp_err_t ws_handler(httpd_req_t *req) {
-  if (req->method == HTTP_GET) return ESP_OK;  // handshake done
+  if (req->method == HTTP_GET) {
+    // Handshake. A browser sends the address of the page that opens the socket. A page from
+    // any other site, open on a phone that has joined EMBER-K, could otherwise send KILL.
+    // A program that is not a browser sends no Origin, or any Origin it likes: the Wi-Fi
+    // password is what keeps those out.
+    char origin[40];
+    esp_err_t r = httpd_req_get_hdr_value_str(req, "Origin", origin, sizeof(origin));
+    if (r != ESP_ERR_NOT_FOUND && (r != ESP_OK || ws_origin != origin)) return ESP_FAIL;  // closes the socket
+    return ESP_OK;
+  }
   httpd_ws_frame_t pkt = {};
   pkt.type = HTTPD_WS_TYPE_TEXT;
   esp_err_t r = httpd_ws_recv_frame(req, &pkt, 0);
@@ -357,13 +369,21 @@ static void ws_close_fn(httpd_handle_t, int sockfd) {
 // ---------------------------------------------------------------- servers ----------
 
 static httpd_handle_t start_server(uint16_t port, uint16_t ctrl_port, uint16_t max_socks, uint8_t prio,
-                                   httpd_open_func_t open_fn, httpd_close_func_t close_fn) {
+                                   httpd_open_func_t open_fn, httpd_close_func_t close_fn, bool phones = false) {
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
   cfg.server_port = port;
   cfg.ctrl_port = ctrl_port;
   cfg.max_open_sockets = max_socks;
   cfg.max_uri_handlers = 8;
-  cfg.lru_purge_enable = true;
+  // Ports 80 and 81: when the sockets are used up, a new connection closes the least recently
+  // used one (Safari opens several). Port 82 never does that: with two pages sending sticks the
+  // pick is close to random and would land a flying phone. There a third page waits, and TCP
+  // keep-alive finds a socket whose phone has gone in 3 s (1 s idle, 2 probes 1 s apart).
+  cfg.lru_purge_enable = !phones;
+  cfg.keep_alive_enable = phones;
+  cfg.keep_alive_idle = 1;
+  cfg.keep_alive_interval = 1;
+  cfg.keep_alive_count = 2;
   cfg.uri_match_fn = httpd_uri_match_wildcard;
   cfg.task_priority = prio;
   cfg.stack_size = 8192;
@@ -388,8 +408,9 @@ static void add_uri(httpd_handle_t h, const char *uri, esp_err_t (*fn)(httpd_req
 }
 
 static void start_servers() {
-  // Socket budget (LWIP_MAX_SOCKETS = 16): 80 -> 4+2, 81 -> 2+2, 82 -> 2+2 = 14.
-  web_httpd = start_server(80, 32768, 4, 5, nullptr, nullptr);
+  // Socket budget (LWIP_MAX_SOCKETS = 16). Each server uses 3 of its own (listen, control,
+  // message): 80 -> 3+3, 81 -> 1+3, 82 -> 2+3 = 15.
+  web_httpd = start_server(80, 32768, 3, 5, nullptr, nullptr);
   if (web_httpd) {
     add_uri(web_httpd, "/", page_handler);
     add_uri(web_httpd, "/index.html", page_handler);
@@ -397,11 +418,11 @@ static void start_servers() {
     add_uri(web_httpd, "/capture", capture_handler);
     add_uri(web_httpd, "/models/*", sd_file_handler);
   }
-  stream_httpd = start_server(81, 32769, 2, 5, nullptr, nullptr);
+  stream_httpd = start_server(81, 32769, 1, 5, nullptr, nullptr);
   if (stream_httpd) add_uri(stream_httpd, "/stream", stream_handler);
   // The WebSocket has its own server at higher priority, so a model download or the video
   // never delays stick messages.
-  ws_httpd = start_server(82, 32770, 2, 7, ws_open_fn, ws_close_fn);
+  ws_httpd = start_server(82, 32770, 2, 7, ws_open_fn, ws_close_fn, true);
   if (ws_httpd) add_uri(ws_httpd, "/ws", ws_handler, true);
 }
 
@@ -436,6 +457,7 @@ void setup() {
   WiFi.mode(WIFI_AP);
   ap_pass = wifi_password();
   if (!WiFi.softAP(AP_SSID, ap_pass.c_str(), AP_CHANNEL, 0, 2)) Serial.println("Wi-Fi network failed to start");
+  ws_origin = "http://" + WiFi.softAPIP().toString();
   start_servers();
 }
 

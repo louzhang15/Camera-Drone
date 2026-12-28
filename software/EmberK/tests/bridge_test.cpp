@@ -499,8 +499,58 @@ static void test_idle_page_does_not_take_over() {
   r.settle();
   r.fc_armed = true; r.run(1500);                                         // the Pocket armed it, switch on PHONE
   CHECK(r.b.armed() && !r.b.engaged() && r.ovr.empty());                  // both throttles at the bottom
+  r.sticks.throttle = 0.2f; r.run(100); r.sticks.throttle = 0.0f; r.run(300);
+  CHECK(!r.b.engaged());                                                  // moved, and back at the bottom: still nothing
   r.pocket_thr = 1100; r.sticks.throttle = 0.1f; r.run(300);
   CHECK(r.b.engaged());                                                   // a moved, matched throttle does
+}
+
+// Page review: the page holds its throttle with no finger on it. A match that the pilot did not
+// make by moving the throttle must not take the sticks from the Pocket.
+static void test_held_throttle_does_not_take_over() {
+  Rig r;                                                                  // the Pocket takes a landing with its mode switch
+  r.arm();
+  r.sticks.throttle = 0.5f; r.run(300);
+  r.pocket_thr = 1485;                                                    // Pocket throttle at the middle, as the guide says
+  r.phone_on = false; r.run(600); r.phone_on = true; r.run(1200);         // signal lost, Land, back: the phone steers
+  CHECK(r.b.engaged() && r.b.mode() == MODE_LAND);
+  r.fc_mode = MODE_ALT_HOLD; r.run(3000);                                 // Pocket SB leaves Land
+  CHECK(!r.b.engaged() && r.has("\"ctl\":\"pocket\""));                   // matched and untouched: the Pocket keeps it
+  r.sticks.throttle = 0.52f; r.run(300);
+  CHECK(r.b.engaged());                                                   // the pilot moved the throttle: taken
+
+  Rig s;                                                                  // the page reconnects on a new socket
+  s.arm();
+  s.sticks.throttle = 0.5f; s.run(300);
+  s.pocket_thr = 1485;
+  s.b.forget(s.src); s.src = 8; s.run(3000);                              // same held throttle, new socket number
+  CHECK(!s.b.engaged() && s.fc_mode == MODE_LAND);
+  s.sticks.throttle = 0.48f; s.run(300);
+  CHECK(s.b.engaged());
+
+  Rig t;                                                                  // a move made long ago does not count
+  t.settle();
+  t.sticks.throttle = 0.5f; t.run(200);                                   // moved while disarmed, then left there
+  t.fc_armed = true; t.pocket_thr = 1000; t.run(3000);                    // the Pocket arms and flies
+  t.pocket_thr = 1485; t.run(1000);                                       // its throttle passes the phone's
+  CHECK(t.b.armed() && !t.b.engaged());
+
+  Rig u;                                                                  // a move made before the Pocket took over
+  u.arm();                                                                // does not count afterwards
+  u.pocket_thr = 1485; u.sticks.throttle = 0.5f; u.run(300);
+  u.sw = 1000; u.run(400);
+  CHECK(!u.b.engaged());
+  u.sw = 2000; u.run(600);
+  CHECK(!u.b.engaged());
+
+  Rig v;                                                                  // another page appears, holding a matched throttle
+  v.settle();
+  v.fc_armed = true; v.pocket_thr = 1485; v.run(1500);
+  v.phone_on = false;
+  for (int i = 0; i < 20; i++) { v.say("S,1,0.500,0,0,0", 99); v.run(20); }
+  CHECK(!v.b.engaged());                                                  // a different value on its first message is no move
+  for (int i = 0; i < 5; i++) { v.say("S,1,0.510,0,0,0", 99); v.run(20); }
+  CHECK(v.b.engaged());
 }
 
 // Second review: arming with the Pocket's throttle up, a second phone during arming, a disarm during a KILL.
@@ -699,6 +749,7 @@ int main() {
   test_stale_heartbeat();
   test_second_review_small();
   test_idle_page_does_not_take_over();
+  test_held_throttle_does_not_take_over();
   test_stale_mode_answer();
   test_clock_wrap();
   std::printf("%d checks, %d failed\n", checks, fails);

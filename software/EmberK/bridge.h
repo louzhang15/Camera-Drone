@@ -167,6 +167,9 @@ class Bridge {
       case MsgType::STICKS:
         // While one phone flies, sticks from any other phone are dropped.
         if (engaged_ && src != pilot_src_) return false;
+        // The page holds its throttle with no finger on it. Only a throttle that changes is a pilot's act.
+        if (src != sticks_src_) thr_moved_ = false;   // another phone, or the same page on a new socket
+        else if (m.sticks.throttle != sticks_.throttle) { thr_moved_ = true; thr_moved_ms_ = now; }
         sticks_ = m.sticks; sticks_src_ = src; last_sticks_ms_ = now; have_sticks_ = true;
         return true;
       case MsgType::ARM:    return request_arm(now, src);
@@ -322,7 +325,11 @@ class Bridge {
       // An open page rests at throttle 0. It must not take over when the Pocket's throttle is
       // also at the bottom (on the ground, or a throttle chop in Stabilize).
       bool touched = sticks_.throttle > cfg_.arm_max_throttle;
-      if (reclaim || (touched && rc_is_pocket() && abs(diff) <= (int)cfg_.match_pwm)) {
+      // A matched throttle alone shows no wish to fly: a page that reconnects, or a phone the Pocket
+      // just took the flight from, still holds its old value. The pilot must have moved the throttle
+      // in the last 2 s, after this phone connected or last had the sticks.
+      bool moved = thr_moved_ && (uint32_t)(now - thr_moved_ms_) <= 2000;
+      if (reclaim || (touched && moved && rc_is_pocket() && abs(diff) <= (int)cfg_.match_pwm)) {
         engaged_ = true; pilot_src_ = sticks_src_;
       }
     }
@@ -426,6 +433,7 @@ class Bridge {
   void drop_control() {
     if (engaged_) release_frames_ = 3;
     engaged_ = false; pilot_src_ = -1;
+    thr_moved_ = false;                 // taking the sticks again needs a new throttle move
     arming_ = false;                    // an arm request never outlives the phone's hold on the sticks
     if (!mode_auto_) mode_tries_ = 0;   // nor does a mode request still waiting to be sent
   }
@@ -488,8 +496,8 @@ class Bridge {
   // phone
   Sticks sticks_;
   int sticks_src_ = -1, pilot_src_ = -1;
-  bool have_sticks_ = false;
-  uint32_t last_sticks_ms_ = 0;
+  bool have_sticks_ = false, thr_moved_ = false;
+  uint32_t last_sticks_ms_ = 0, thr_moved_ms_ = 0;
 
   // flight controller
   uint8_t fc_sys_ = 1, fc_comp_ = 1;

@@ -54,7 +54,7 @@ select,button{font:inherit;color:var(--txt);background:var(--panel);border:1px s
 #pocket b{display:block;font-size:19px;letter-spacing:.04em}
 #notes>#msg{background:#000b;color:var(--warn);font-size:12px;text-align:left}
 #tgt{position:absolute;left:6px;bottom:6px;padding:4px 8px;border-radius:6px;background:#000b;font-size:12px;display:none;pointer-events:none}
-#bottom{display:flex;gap:4px;height:46px}
+#bottom{display:flex;gap:4px;height:46px;padding:0 12px}   /* keeps ARM and KILL away from the sticks */
 .btn{position:relative;flex:1 1 0;min-width:0;padding:0 2px;font-weight:700;font-size:11px;line-height:1.15;overflow:hidden;touch-action:none}
 .btn span,.btn small{position:relative;display:block;pointer-events:none}
 .btn small{font-weight:400;font-size:9px;color:var(--warn)}
@@ -65,6 +65,7 @@ select,button{font:inherit;color:var(--txt);background:var(--panel);border:1px s
 .btn.hold:before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:#fff3}
 .btn.hold.down:before{width:100%;transition:width .6s linear}
 #arm{flex:1.5 1 0;border-color:var(--ok)}
+#disarm{flex:1.2 1 0}
 #kill{background:#3a1215;border-color:var(--bad)}
 #rot{display:none;position:fixed;inset:0;background:var(--bg);z-index:9;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:20px}
 @media (orientation:portrait){#rot{display:flex}}
@@ -193,6 +194,8 @@ class Stick {
     this.pad.classList.add("active");
   }
   move(e) {
+    // Blur and a hidden page release the stick. A finger still down then takes it again from where it is.
+    if (this.pid === null && e.buttons) this.down(e);
     if (e.pointerId !== this.pid) return;
     e.preventDefault();
     const r = this.radius();
@@ -216,6 +219,10 @@ class Stick {
 const left = new Stick($("padL"), { throttle: true });
 const right = new Stick($("padR"), {});
 window.addEventListener("blur", () => { left.release(); right.release(); });
+// Upright, the rotate notice covers every control, KILL too. Link.tick() then sends nothing, as for a
+// hidden page, so the XIAO lands the drone.
+const portrait = matchMedia("(orientation:portrait)");
+portrait.addEventListener("change", () => { left.release(); right.release(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) { left.release(); right.release(); } });
 
 function sticks() { return { thr: left.y, yaw: left.x, roll: right.x, pitch: right.y }; }
@@ -292,16 +299,19 @@ const Link = (() => {
   function connect() {
     if (DEMO) { open = true; return; }
     try { ws = new WebSocket(`ws://${HOST}:82/ws`); } catch (e) { setTimeout(connect, 1000); return; }
+    // A handshake that never completes would leave the page offline until a reload: give up after 3 s and retry.
+    const w = ws;
+    setTimeout(() => { if (w.readyState === 0) { w.close(); if (ws === w) w.onclose(); } }, 3000);
     // A reconnect means the XIAO went away (reboot, range). Safari can keep showing the
     // last MJPEG frame with no error event, so ask the video to restart.
     ws.onopen = () => { open = true; if (everOpen) window.dispatchEvent(new Event("ember-relink")); everOpen = true; };
-    ws.onclose = () => { open = false; ws = null; setTimeout(connect, 1000); };
+    ws.onclose = () => { if (ws !== w) return; open = false; ws = null; setTimeout(connect, 1000); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
     ws.onmessage = ev => { try { onMsg(JSON.parse(ev.data)); } catch (_) {} };
   }
   function tick() {
-    // A hidden page sends nothing, so the XIAO lands the drone and does not hold old stick values.
-    if (!open || document.hidden) return;
+    // A hidden or upright page sends nothing, so the XIAO lands the drone and does not hold old stick values.
+    if (!open || document.hidden || portrait.matches) return;
     const s = sticks();
     seq++;
     send(`S,${seq},${s.thr.toFixed(3)},${s.yaw.toFixed(3)},${s.roll.toFixed(3)},${s.pitch.toFixed(3)}`);
@@ -333,7 +343,7 @@ const Link = (() => {
     // ARM button
     const why = on ? "" : armBlock(), a = $("arm");
     a.classList.toggle("on", on); a.classList.toggle("off", !!why); a.setAttribute("aria-disabled", !!why);
-    $("armLbl").textContent = on ? "ARMED" : "HOLD ARM";
+    $("armLbl").textContent = on ? "ARMED" : !ok && armed ? "ARMED?" : "HOLD ARM";   // no link: the last known state
     $("armWhy").textContent = on ? (s.ctl === "pocket" ? "by Pocket" : "") : why || (s.pre === 0 ? "checks fail" : "");
     // Pocket badge and throttle-match hint. The XIAO takes over when the two throttles are within 60.
     const pk = ok && s.ctl === "pocket";
@@ -343,22 +353,28 @@ const Link = (() => {
       $("match").textContent = s.sw === 0 ? "Switch is on POCKET: the phone is locked out"
         : s.sw !== 1 ? ""
         : mine <= 1030 ? `Throttle: phone ${mine}, Pocket ${s.thr}. Raise yours to take over`  // an untouched page never takes over
-        : Math.abs(d) <= 60 ? `Throttle matched: phone ${mine}, Pocket ${s.thr}`
+        : Math.abs(d) <= 60 ? `Throttle matched: phone ${mine}, Pocket ${s.thr}. Move yours a little to take over`
         : `Throttle: phone ${mine}, Pocket ${s.thr}. ${d < 0 ? "Raise" : "Lower"} yours to take over`;
     }
     const w = !ok ? "NO LINK TO THE DRONE" : !s.fc ? "NO FLIGHT CONTROLLER LINK"
-      : now - fsAt < 6000 ? "SIGNAL LOST, LANDING. Throttle to the middle, then tap a mode" : s.cam === false ? "Camera not found" : "";
+      : now - fsAt < 6000 ? "SIGNAL LOST, LANDING. Throttle to the middle, then tap a mode"
+      : v !== null && v < 14.0 ? "BATTERY LOW, LAND NOW. It lands by itself after 10 s" : s.cam === false ? "Camera not found" : "";
     $("warn").textContent = w; $("warn").style.display = w ? "block" : "none";
   }
   connect();
   setInterval(tick, SEND_MS);
   setInterval(ui, 200);
+  // A command with no open socket is not kept for later: seconds on, the Pocket may be flying.
+  const cmd = m => {
+    if (!DEMO && !(ws && ws.readyState === 1)) { toast("NOT SENT: no link to the drone"); return false; }
+    send(m); return true;
+  };
   return {
-    arm() { if (isArmed()) return; const w = armBlock(); if (w) { toast("Cannot arm: " + w); return; } send("A,1"); },
-    disarm() { send("A,0"); },
-    kill() { send("K,1"); toast("KILL sent"); },
-    mode(n) { send("M," + n); },
-    res(v) { send("R," + v); },
+    arm() { if (isArmed()) return; const w = armBlock(); if (w) { toast("Cannot arm: " + w); return; } cmd("A,1"); },
+    disarm() { cmd("A,0"); },
+    kill() { if (cmd("K,1")) toast("KILL sent"); },
+    mode(n) { cmd("M," + n); },
+    res(v) { cmd("R," + v); },
     armed: isArmed, log, get status() { return status; }, get flown() { return flown / 1000; },
   };
 })();
@@ -368,6 +384,11 @@ const Link = (() => {
 function press(el, fn, holdMs = 0) {
   let pid = null, timer = 0;
   const stop = () => { pid = null; clearTimeout(timer); el.classList.remove("down"); };
+  // A finger that slides off the button, onto a stick say, cancels it. 12 px of slack for a thumb that rolls.
+  const off = e => {
+    const r = el.getBoundingClientRect(), m = 12;
+    return e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m;
+  };
   el.addEventListener("pointerdown", e => {
     e.preventDefault();
     if (pid !== null) return;
@@ -376,8 +397,12 @@ function press(el, fn, holdMs = 0) {
     el.classList.add("down");
     if (holdMs) timer = setTimeout(() => { stop(); fn(); }, holdMs);
   });
-  el.addEventListener("pointerup", e => { if (e.pointerId !== pid) return; stop(); if (!holdMs) fn(); });
+  el.addEventListener("pointermove", e => { if (e.pointerId === pid && off(e)) stop(); });
+  el.addEventListener("pointerup", e => { if (e.pointerId !== pid) return; const out = off(e); stop(); if (!holdMs && !out) fn(); });
   el.addEventListener("pointercancel", e => { if (e.pointerId === pid) stop(); });
+  // A hold never completes on a page that lost focus or went to the background.
+  window.addEventListener("blur", stop);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 }
 // ARM and KILL need a 0.6 s hold, so a brushed thumb neither starts nor stops the motors.
 press($("arm"), () => Link.arm(), 600);

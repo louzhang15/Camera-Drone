@@ -222,7 +222,7 @@ def ground(sim, ph):
     ph.centre()
     wait(lambda: sim.height() < 0.3 and abs(sim.vd) < 0.1, 20)
     t = wait(lambda: ph.st.get("fc") == 1 and ph.st.get("arm") == 0 and ph.st.get("pre") == 1 and ph.st.get("rc") == 1
-             and ph.st.get("sw") == 1, 60)
+             and ph.st.get("sw") == 1 and ph.st.get("thr", 2000) <= 1100, 60)   # thr: the Pocket throttle the bridge last saw
     if t is None:
         raise RuntimeError(f"not ready to arm: {ph.st}")
     time.sleep(0.3)                        # a hand needs 0.6 s to hold ARM; the bridge refuses one 0.1 s after a flight
@@ -266,21 +266,27 @@ def wait_landed(sim, timeout=45):
 
 # ---------------------------------------------------------------- scenarios --------
 
+BOARD_ONLY = {"SERIAL8_PROTOCOL"}   # the simulator has serial ports 0 to 7, the MicoAir743 V2 has 0 to 8
+
+
 def s_params(sim):
     bad, n = [], 0
+    replaced = {line.split(",")[0] for line in open(SIMPARAM, encoding="utf-8") if "," in line and not line.startswith("#")}
     for line in open(PARAM, encoding="utf-8"):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
         name, value = line.split(",")
+        if name in BOARD_ONLY:
+            continue
         n += 1
         got = sim.get_param(name)
-        if name == "BATT_AMP_PERVLT":
-            continue                      # sim/sitl.param replaces it for the simulated sensor
-        if got is None or abs(got - float(value)) > 1e-3:
+        # sim/sitl.param replaces some values for the simulated airframe and sensor: those are checked by name only
+        if got is None or (name not in replaced and abs(got - float(value)) > 1e-3):
             bad.append(f"{name}={got}")
     check("Every ember-k.param name exists in ArduCopter and holds its value", not bad,
-          f"{n} parameters" + (", wrong: " + " ".join(bad) if bad else ""))
+          f"{n} parameters" + (", wrong: " + " ".join(bad) if bad else "") +
+          f"; not in the simulator: {', '.join(sorted(BOARD_ONLY))}; replaced for the simulator: {', '.join(sorted(replaced))}")
 
 
 def s_arming_checks(sim, ph):

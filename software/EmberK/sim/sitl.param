@@ -1,4 +1,6 @@
 # Simulator-only values, loaded after ember-k.param by sim/fly.py. Never load these on the drone.
+# The simulated airframe has its motors in ArduPilot order, the real ESC in Betaflight order (12)
+FRAME_TYPE,1
 # No simulated GPS, to match the real aircraft
 SIM_GPS1_ENABLE,0
 # Simulated 4S pack, near full
