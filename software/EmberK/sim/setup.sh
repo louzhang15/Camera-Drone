@@ -2,6 +2,7 @@
 # One-time simulator setup for EMBER Revision K. Run inside WSL Ubuntu or Linux:
 #   sudo apt-get install -y g++ python3-venv     (once)
 #   bash software/EmberK/sim/setup.sh
+#   sudo ~/ember-sitl/venv/bin/python -m playwright install-deps chromium     (once, for make e2e)
 # Downloads the official ArduCopter stable SITL build and its default parameters into
 # ~/ember-sitl, and installs pymavlink there in a virtual environment.
 set -euo pipefail
@@ -17,7 +18,8 @@ HASH=$(grep -oE '[0-9a-f]{40}' git-version.txt | head -1)
 curl -sSf -m 60 -o copter.parm \
   "https://raw.githubusercontent.com/ArduPilot/ardupilot/$HASH/Tools/autotest/default_params/copter.parm"
 [ -x venv/bin/python ] || python3 -m venv venv
-./venv/bin/pip -q install pymavlink
+./venv/bin/pip -q install pymavlink playwright
+./venv/bin/python -m playwright install chromium   # the browser for make e2e
 # The same MAVLink headers the XIAO sketch builds with (Arduino library "MAVLink" 2.0.36).
 if [ ! -f MAVLink/MAVLink.h ]; then
   curl -sSf -m 120 -o mavlink.zip https://downloads.arduino.cc/libraries/github.com/okalachev/MAVLink-2.0.36.zip

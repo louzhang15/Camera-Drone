@@ -38,6 +38,7 @@ int main(int argc, char **argv) {
 
   emberk::Bridge bridge;
   std::string line;
+  int src = 1;  // which phone socket the stdin lines come from
   uint32_t next_tick = now_ms(), next_status = now_ms();
   for (;;) {
     pollfd fds[2] = {{sock, POLLIN, 0}, {0, POLLIN, 0}};
@@ -51,8 +52,10 @@ int main(int argc, char **argv) {
     while ((n = read(0, buf, sizeof(buf))) > 0) {
       for (ssize_t i = 0; i < n; i++) {
         if (buf[i] != '\n') { line += (char)buf[i]; continue; }
+        // "#close": the phone's WebSocket closed. The next lines come from a new socket.
+        if (line == "#close") { bridge.forget(src); src++; line.clear(); continue; }
         emberk::Msg m = emberk::parse_msg(line.c_str(), line.size());
-        bridge.apply(m, now, 1);
+        bridge.apply(m, now, src);
         if (m.type == emberk::MsgType::PING) std::printf("{\"pong\":%.0f}\n", m.num);
         line.clear();
       }

@@ -2,7 +2,7 @@
 
 The iPhone flies Revision K by hand through the XIAO, and the RadioMaster Pocket can take the sticks back at any moment.
 
-Nothing here has run on hardware. The link logic is tested on a PC and flown in the ArduCopter simulator ([sim/report.md](sim/report.md)). The sketch compiles for the XIAO. Every step marked "props off" below is a test that has not been done yet.
+Nothing here has run on hardware. The link logic is tested on a PC and flown in the ArduCopter simulator ([sim/report.md](sim/report.md)), also from the real page ([sim/e2e-report.md](sim/e2e-report.md)). The sketch compiles for the XIAO. Every step marked "props off" below is a test that has not been done yet.
 
 ## How it works
 
@@ -50,7 +50,7 @@ To take the sticks from the Pocket in the air, set SD to PHONE and move the phon
 | `ember-k.param` | ArduCopter 4.7 settings |
 | `tests/bridge_test.cpp` | PC unit tests of `bridge.h` |
 | `tests/test_page.py` | Browser tests of the page against a mock XIAO |
-| `sim/` | ArduCopter simulator flight and its report |
+| `sim/` | ArduCopter simulator flights (`fly.py` scripted phone, `e2e.py` real page) and their reports |
 
 ## Setup
 
@@ -85,6 +85,8 @@ The RP1 goes on TX6 and RX6 as in [cad/297K/README.md](../../cad/297K/README.md)
 
 Fly with SD on POCKET unless the phone is meant to fly. Check SC reads low on power-up in the Radio Calibration screen.
 
+Update ExpressLRS on the Pocket and the RP1 to the latest release first. Version 4.0.0 had a 2.4 GHz receiver bug that could corrupt channel data, and [one ArduPilot report](https://discuss.ardupilot.org/t/elrs-not-triggering-rc-failsafe-until-its-too-late/145602) describes disarms in flight on 4.0.x. Arm and motor stop sit on channels 5 and 8 here.
+
 ### 4. XIAO
 
 1. Copy the `models` folder from `starter-mini/software/sdcard` to a FAT32 microSD card (32 GB or smaller) and fit it. Flying works without the card. Tracking does not.
@@ -99,7 +101,7 @@ Fly with SD on POCKET unless the phone is meant to fly. Check SC reads low on po
    arduino-cli upload  --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi,CDCOnBoot=cdc -p COM5 software/EmberK
    ```
 4. Open the serial monitor at 115200. Every 5 s it prints the Wi-Fi password, made once per board at random.
-5. On the iPhone join `EMBER-K`, keep the connection when iOS says it has no internet, and open `http://192.168.4.1` in Safari.
+5. On the iPhone join `EMBER-K`, keep the connection when iOS says it has no internet, and open `http://192.168.4.1` in Safari. Turn mobile data off for the flight, so iOS does not move the page to cellular when Wi-Fi gets weak.
 
 After editing `page.html`, rebuild the embedded copy:
 
@@ -120,6 +122,7 @@ Do all of these on the bench with the props off and the battery in. Stop at the 
 7. Arm again, switch the Pocket off, then lock the iPhone. Mission Planner shows a radio failsafe and Land.
 8. Arm again and press the XIAO reset button. The Pocket has the sticks within 1 s. Then close Mission Planner, arm, leave the Pocket throttle at the bottom and unplug the XIAO's 5 V wire. The motors stop after about 5 s. Mission Planner also sends heartbeats as system 255, so with it connected this failsafe does not trigger.
 9. Arm again. SC stops the motors. Arm again. KILL on the page stops the motors.
+10. Disarmed: lock and unlock the iPhone 10 times. The page is back online within 3 s each time. If it stays offline, reload it, and note the iOS version.
 
 ### 6. First flights
 
@@ -143,10 +146,11 @@ Make the first hover and any tuning with the Pocket alone. For the first phone f
 
 ## Tests
 
-Run from `software/EmberK`. The first two need Linux or WSL Ubuntu and one `bash sim/setup.sh`.
+Run from `software/EmberK`. The first three need Linux or WSL Ubuntu and one `bash sim/setup.sh`.
 
 | Command | Checks |
 |---|---|
 | `make test` | `bridge.h` against a scripted flight controller |
 | `make sim` | `bridge.h` flying the official ArduCopter 4.7.3 simulator: phone flight, Pocket takeover, every failsafe. About 6 minutes. Writes `sim/report.md` |
+| `make e2e` | The real page in headless Chromium flying the simulator through `bridge.h`: arm, sticks, modes, Pocket takeover, hidden page, closed socket, KILL. About 2 minutes. Writes `sim/e2e-report.md` |
 | `python tests/test_page.py` | The page in a browser at iPhone size against a mock XIAO |
